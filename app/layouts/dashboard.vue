@@ -23,6 +23,13 @@ const applicationsStore = useApplicationsStore()
 const otherLocale = computed(() => (locale.value === 'id' ? 'en' : 'id'))
 const isSyncing = computed(() => applicationsStore.syncStatus === 'syncing')
 
+const isOverviewActive = computed(() => {
+  const base = localePath('/dashboard')
+  return route.path === base || route.path.startsWith(`${base}/applications`)
+})
+
+const isSettingsActive = computed(() => route.path === localePath('/dashboard/settings'))
+
 const handleSync = async () => {
   await applicationsStore.syncNow()
 }
@@ -49,26 +56,26 @@ const handleLogout = async () => {
             </span>
           </NuxtLink>
 
-          <nav aria-label="Dashboard" class="flex items-center gap-1">
+          <nav aria-label="Dashboard" data-tour="nav-menu" class="flex items-center gap-1">
             <NuxtLink
               :to="localePath('/dashboard')"
-              class="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium leading-none transition-colors"
-              :class="route.path === localePath('/dashboard')
+              class="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium leading-none transition-colors sm:px-3"
+              :class="isOverviewActive
                 ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300'
                 : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'"
             >
               <LayoutDashboard class="h-4 w-4 shrink-0" />
-              <span>{{ t('dashboard.nav.overview') }}</span>
+              <span class="hidden sm:inline">{{ t('dashboard.nav.overview') }}</span>
             </NuxtLink>
             <NuxtLink
               :to="localePath('/dashboard/settings')"
-              class="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium leading-none transition-colors"
-              :class="route.path === localePath('/dashboard/settings')
+              class="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium leading-none transition-colors sm:px-3"
+              :class="isSettingsActive
                 ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300'
                 : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'"
             >
               <Settings class="h-4 w-4 shrink-0" />
-              <span>{{ t('dashboard.nav.settings') }}</span>
+              <span class="hidden sm:inline">{{ t('dashboard.nav.settings') }}</span>
             </NuxtLink>
           </nav>
         </div>
@@ -76,6 +83,7 @@ const handleLogout = async () => {
         <div class="flex items-center gap-2">
           <button
             type="button"
+            data-tour="sync-action"
             :disabled="isSyncing"
             class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold leading-none text-slate-700 transition-colors hover:border-indigo-300 hover:text-indigo-600 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-indigo-600 dark:hover:text-indigo-300"
             @click="handleSync"

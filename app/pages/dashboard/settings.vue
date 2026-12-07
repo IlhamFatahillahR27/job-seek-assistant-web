@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import {
+  ChevronDown,
+  Code2,
   ExternalLink,
   Globe,
   LogOut,
@@ -27,6 +29,17 @@ useSeoMeta({
   robots: 'noindex, nofollow',
 })
 
+const isInspectorOpen = ref(false)
+const inspectorTab = ref<'summary' | 'years' | 'driveMeta'>('summary')
+
+const yearFilesPlain = computed(() => {
+  const out: Record<number, unknown> = {}
+  for (const [year, entry] of Object.entries(applicationsStore.yearEntries)) {
+    out[Number(year)] = entry.file
+  }
+  return out
+})
+
 const handleLogout = async () => {
   await authStore.logout()
   applicationsStore.resetState()
@@ -35,18 +48,18 @@ const handleLogout = async () => {
 </script>
 
 <template>
-  <div class="mx-auto max-w-3xl space-y-6">
-    <div>
-      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+  <div class="space-y-6">
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-gray-900 sm:p-6">
+      <h1 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
         {{ t('dashboard.settings.title') }}
       </h1>
-      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+      <p class="mt-1 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
         {{ t('dashboard.settings.subtitle') }}
       </p>
     </div>
 
     <!-- Account Card -->
-    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-gray-900">
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-gray-900 sm:p-6">
       <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
         {{ t('dashboard.settings.accountTitle') }}
       </h2>
@@ -66,7 +79,7 @@ const handleLogout = async () => {
     </section>
 
     <!-- Sync Card -->
-    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-gray-900">
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-gray-900 sm:p-6">
       <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h2 class="text-base font-bold text-slate-900 dark:text-white">
@@ -89,7 +102,7 @@ const handleLogout = async () => {
     </section>
 
     <!-- Preferences -->
-    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-gray-900">
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-gray-900 sm:p-6">
       <h2 class="text-base font-bold text-slate-900 dark:text-white">
         {{ t('dashboard.settings.preferencesTitle') }}
       </h2>
@@ -156,7 +169,7 @@ const handleLogout = async () => {
     </section>
 
     <!-- Security & Logout -->
-    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-gray-900">
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-gray-900 sm:p-6">
       <h2 class="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
         <ShieldCheck class="h-5 w-5 text-emerald-500" />
         <span>{{ t('dashboard.settings.securityTitle') }}</span>
@@ -182,6 +195,83 @@ const handleLogout = async () => {
           <LogOut class="h-3.5 w-3.5" />
           <span>{{ t('common.logout') }}</span>
         </button>
+      </div>
+    </section>
+
+    <!-- Collapsible AppData JSON Inspector (Diagnostics for E2E Verification) -->
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-gray-900">
+      <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
+        <div class="flex items-center gap-3">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            <Code2 class="h-4.5 w-4.5" />
+          </span>
+          <div>
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white">
+              {{ t('dashboard.inspector.title') }}
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              {{ t('dashboard.inspector.subtitle') }}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:text-slate-200"
+          @click="isInspectorOpen = !isInspectorOpen"
+        >
+          <span>{{ isInspectorOpen ? t('dashboard.inspector.hide') : t('dashboard.inspector.show') }}</span>
+          <ChevronDown class="h-4 w-4 transition-transform" :class="{ 'rotate-180': isInspectorOpen }" />
+        </button>
+      </div>
+
+      <div v-if="isInspectorOpen" class="border-t border-slate-200 p-6 dark:border-slate-800">
+        <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
+          <button
+            type="button"
+            class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
+            :class="inspectorTab === 'summary'
+              ? 'bg-indigo-600 text-white'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'"
+            @click="inspectorTab = 'summary'"
+          >
+            {{ t('dashboard.inspector.summaryTab') }}
+          </button>
+          <button
+            type="button"
+            class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
+            :class="inspectorTab === 'years'
+              ? 'bg-indigo-600 text-white'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'"
+            @click="inspectorTab = 'years'"
+          >
+            {{ t('dashboard.inspector.yearsTab', { count: Object.keys(applicationsStore.yearEntries).length }) }}
+          </button>
+          <button
+            type="button"
+            class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
+            :class="inspectorTab === 'driveMeta'
+              ? 'bg-indigo-600 text-white'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'"
+            @click="inspectorTab = 'driveMeta'"
+          >
+            {{ t('dashboard.inspector.driveMetaTab', { count: applicationsStore.remoteFiles.length }) }}
+          </button>
+        </div>
+
+        <pre
+          v-if="inspectorTab === 'summary'"
+          class="mt-4 max-h-96 overflow-auto rounded-xl bg-slate-950 p-4 text-xs leading-relaxed text-emerald-300"
+        >{{ applicationsStore.summary ? JSON.stringify(applicationsStore.summary, null, 2) : t('dashboard.inspector.noData') }}</pre>
+
+        <pre
+          v-else-if="inspectorTab === 'years'"
+          class="mt-4 max-h-96 overflow-auto rounded-xl bg-slate-950 p-4 text-xs leading-relaxed text-indigo-200"
+        >{{ Object.keys(yearFilesPlain).length ? JSON.stringify(yearFilesPlain, null, 2) : t('dashboard.inspector.noData') }}</pre>
+
+        <pre
+          v-else
+          class="mt-4 max-h-96 overflow-auto rounded-xl bg-slate-950 p-4 text-xs leading-relaxed text-sky-200"
+        >{{ applicationsStore.remoteFiles.length ? JSON.stringify(applicationsStore.remoteFiles, null, 2) : t('dashboard.inspector.noData') }}</pre>
       </div>
     </section>
   </div>

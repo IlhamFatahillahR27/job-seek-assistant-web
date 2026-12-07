@@ -200,25 +200,55 @@ export class ApplicationSyncService {
   /**
    * Optimistic concurrency write for a single record:
    * 1. Merges record into local snapshot and persists to IndexedDB immediately.
+   *    If the record's year changed (`previousYear !== targetYear`), writes a soft-delete
+   *    tombstone in `previousYear` so LWW merges never resurrect the old entry.
    * 2. Checks Drive `modifiedTime` before PATCH; downloads & merges if remote changed.
-   * 3. Uploads updated year file + recomputed `jsa-summary-index.v1.json`.
+   * 3. Uploads updated year file(s) + recomputed `jsa-summary-index.v1.json`.
    */
   async upsertRecordWithMerge(
     accessToken: string | null,
     userSub: string,
     record: JobApplicationRecord,
     currentSnapshot: LocalCachedSnapshot,
+    options?: { previousYear?: number },
   ): Promise<{ snapshot: LocalCachedSnapshot; syncedToDrive: boolean }> {
     const nowIso = new Date().toISOString()
     const year = extractYearFromLocalDate(record.appliedDateLocal) ?? new Date().getFullYear()
+    const previousYear = options?.previousYear && options.previousYear !== year
+      ? options.previousYear
+      : null
 
+    const affectedYears = previousYear ? [previousYear, year] : [year]
     const snapshot: LocalCachedSnapshot = {
       summary: currentSnapshot.summary,
       yearEntries: { ...currentSnapshot.yearEntries },
       meta: {
         ...currentSnapshot.meta,
-        pendingYears: Array.from(new Set([...currentSnapshot.meta.pendingYears, year])),
+        pendingYears: Array.from(new Set([...currentSnapshot.meta.pendingYears, ...affectedYears])),
       },
+    }
+
+    // If moving across years, write a LWW tombstone in the old year file
+    if (previousYear !== null) {
+      const prevEntry = snapshot.yearEntries[previousYear]
+      const prevExisting = prevEntry?.file.records.find(r => r.id === record.id)
+      if (prevEntry && prevExisting) {
+        const tombstone: JobApplicationRecord = {
+          ...prevExisting,
+          deletedAt: nowIso,
+          updatedAt: nowIso,
+        }
+        snapshot.yearEntries[previousYear] = {
+          file: {
+            schemaVersion: 1,
+            year: previousYear,
+            updatedAt: nowIso,
+            records: mergeRecords([tombstone], prevEntry.file.records),
+          },
+          fileId: prevEntry.fileId,
+          modifiedTime: prevEntry.modifiedTime,
+        }
+      }
     }
 
     const existingEntry = snapshot.yearEntries[year]
@@ -246,33 +276,38 @@ export class ApplicationSyncService {
       return { snapshot, syncedToDrive: false }
     }
 
-    const fileName = getYearFileName(year)
-    const remoteMeta = await this.drive.findAppDataFile(accessToken, fileName)
+    for (const targetYear of affectedYears) {
+      const localTargetEntry = snapshot.yearEntries[targetYear]
+      if (!localTargetEntry) continue
 
-    let finalRecords = optimisticRecords
-    if (remoteMeta && remoteMeta.modifiedTime !== existingEntry?.modifiedTime) {
-      const remoteFile = await this.drive.downloadJsonFile<ApplicationsYearFile>(
-        accessToken,
-        remoteMeta.id,
-      )
-      finalRecords = mergeRecords(optimisticRecords, remoteFile.records)
-    }
+      const fileName = getYearFileName(targetYear)
+      const remoteMeta = await this.drive.findAppDataFile(accessToken, fileName)
 
-    const finalYearFile: ApplicationsYearFile = {
-      schemaVersion: 1,
-      year,
-      updatedAt: nowIso,
-      records: finalRecords,
-    }
+      let finalRecords = localTargetEntry.file.records
+      if (remoteMeta && remoteMeta.modifiedTime !== localTargetEntry.modifiedTime) {
+        const remoteFile = await this.drive.downloadJsonFile<ApplicationsYearFile>(
+          accessToken,
+          remoteMeta.id,
+        )
+        finalRecords = mergeRecords(localTargetEntry.file.records, remoteFile.records)
+      }
 
-    const uploadedYearMeta = remoteMeta
-      ? await this.drive.updateJsonFile(accessToken, remoteMeta.id, finalYearFile)
-      : await this.drive.createJsonFile(accessToken, fileName, finalYearFile)
+      const finalYearFile: ApplicationsYearFile = {
+        schemaVersion: 1,
+        year: targetYear,
+        updatedAt: nowIso,
+        records: finalRecords,
+      }
 
-    snapshot.yearEntries[year] = {
-      file: finalYearFile,
-      fileId: uploadedYearMeta.id,
-      modifiedTime: uploadedYearMeta.modifiedTime,
+      const uploadedYearMeta = remoteMeta
+        ? await this.drive.updateJsonFile(accessToken, remoteMeta.id, finalYearFile)
+        : await this.drive.createJsonFile(accessToken, fileName, finalYearFile)
+
+      snapshot.yearEntries[targetYear] = {
+        file: finalYearFile,
+        fileId: uploadedYearMeta.id,
+        modifiedTime: uploadedYearMeta.modifiedTime,
+      }
     }
 
     const finalSummary = recomputeSummaryIndex(toYearFilesMap(snapshot.yearEntries), nowIso)
@@ -286,7 +321,8 @@ export class ApplicationSyncService {
     snapshot.meta.summaryFileId = uploadedSummaryMeta.id
     snapshot.meta.summaryModifiedTime = uploadedSummaryMeta.modifiedTime
     snapshot.meta.lastSyncedAt = nowIso
-    snapshot.meta.pendingYears = snapshot.meta.pendingYears.filter(y => y !== year)
+    const affectedSet = new Set(affectedYears)
+    snapshot.meta.pendingYears = snapshot.meta.pendingYears.filter(y => !affectedSet.has(y))
 
     await this.cache.save(userSub, snapshot)
 

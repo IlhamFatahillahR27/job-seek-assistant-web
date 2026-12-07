@@ -2,23 +2,19 @@
 import {
   AlertTriangle,
   CheckCircle2,
-  ChevronDown,
   Cloud,
   CloudOff,
-  Code2,
-  Database,
+  Compass,
   ExternalLink,
   FolderSync,
-  PlusCircle,
+  Plus,
   RefreshCw,
-  Sparkles,
 } from 'lucide-vue-next'
-import type { JobApplicationRecord } from '../../../shared/types/application'
-import {
-  getLocalDateString,
-  getLocalTimezone,
-  normalizeDedupeKey,
-} from '~/utils/applicationMerge'
+import type { ApplicationStatus, JobApplicationRecord } from '../../../shared/types/application'
+import type { TourStepDefinition } from '~/components/dashboard/DashboardTour.vue'
+import type { ManualApplicationInput } from '~/stores/applications'
+import { getDefaultKpiPeriod, type KpiTimeframe } from '~/utils/dashboardMetrics'
+import type { HeatmapPeriod } from '~/utils/heatmap'
 
 definePageMeta({
   layout: 'dashboard',
@@ -35,9 +31,85 @@ useSeoMeta({
   robots: 'noindex, nofollow',
 })
 
-const isInspectorOpen = ref(true)
-const inspectorTab = ref<'summary' | 'years' | 'driveMeta'>('summary')
-const isCreatingSample = ref(false)
+const kpiTimeframe = ref<KpiTimeframe>('monthly')
+const kpiPeriodValue = ref<string>(getDefaultKpiPeriod('monthly').value)
+const heatmapPeriod = ref<HeatmapPeriod>('rolling_12m')
+const selectedDate = ref<string | null>(null)
+
+const selectedRecordId = ref<string | null>(null)
+const isFormModalOpen = ref(false)
+const editingRecord = ref<JobApplicationRecord | null>(null)
+const isSubmittingForm = ref(false)
+const isDeletingRecord = ref(false)
+const updatingStatusIds = ref<Record<string, boolean>>({})
+const isTourOpen = ref(false)
+
+const tourSteps: TourStepDefinition[] = [
+  {
+    id: 'nav',
+    selector: '[data-tour="nav-menu"]',
+    titleKey: 'dashboard.tour.steps.nav.title',
+    descriptionKey: 'dashboard.tour.steps.nav.description',
+  },
+  {
+    id: 'sync',
+    selector: '[data-tour="sync-action"]',
+    titleKey: 'dashboard.tour.steps.sync.title',
+    descriptionKey: 'dashboard.tour.steps.sync.description',
+  },
+  {
+    id: 'add-manual',
+    selector: '[data-tour="add-manual"]',
+    titleKey: 'dashboard.tour.steps.addManual.title',
+    descriptionKey: 'dashboard.tour.steps.addManual.description',
+  },
+  {
+    id: 'empty-onboarding',
+    selector: '[data-tour="empty-onboarding"]',
+    titleKey: 'dashboard.tour.steps.emptyOnboarding.title',
+    descriptionKey: 'dashboard.tour.steps.emptyOnboarding.description',
+  },
+  {
+    id: 'kpi',
+    selector: '[data-tour="kpi-section"]',
+    titleKey: 'dashboard.tour.steps.kpi.title',
+    descriptionKey: 'dashboard.tour.steps.kpi.description',
+  },
+  {
+    id: 'heatmap',
+    selector: '[data-tour="heatmap-section"]',
+    titleKey: 'dashboard.tour.steps.heatmap.title',
+    descriptionKey: 'dashboard.tour.steps.heatmap.description',
+  },
+  {
+    id: 'history',
+    selector: '[data-tour="history-section"]',
+    titleKey: 'dashboard.tour.steps.history.title',
+    descriptionKey: 'dashboard.tour.steps.history.description',
+  },
+]
+
+const selectedRecord = computed<JobApplicationRecord | null>(() => {
+  if (!selectedRecordId.value) return null
+  return applicationsStore.getRecordById(selectedRecordId.value) ?? null
+})
+
+const dailyCounts = computed<Record<string, number>>(() => {
+  if (applicationsStore.summary?.dailyCounts) {
+    return applicationsStore.summary.dailyCounts
+  }
+  const counts: Record<string, number> = {}
+  for (const rec of applicationsStore.allActiveRecords) {
+    counts[rec.appliedDateLocal] = (counts[rec.appliedDateLocal] ?? 0) + 1
+  }
+  return counts
+})
+
+const isEmptyState = computed(() =>
+  applicationsStore.allActiveRecords.length === 0
+  && applicationsStore.syncStatus !== 'hydrating'
+  && applicationsStore.syncStatus !== 'syncing',
+)
 
 const formattedLastSynced = computed(() => {
   if (!applicationsStore.lastSyncedAt) {
@@ -49,7 +121,6 @@ const formattedLastSynced = computed(() => {
       time: dt.toLocaleTimeString(locale.value === 'id' ? 'id-ID' : 'en-US', {
         hour: '2-digit',
         minute: '2-digit',
-        second: '2-digit',
       }),
     })
   }
@@ -75,12 +146,11 @@ const syncBadgeLabel = computed(() => {
   }
 })
 
-const yearFilesPlain = computed(() => {
-  const out: Record<number, unknown> = {}
-  for (const [year, entry] of Object.entries(applicationsStore.yearEntries)) {
-    out[Number(year)] = entry.file
+// Keep daily KPI aligned when user clicks a specific date on the Heatmap while in daily KPI mode
+watch(selectedDate, (nextDate) => {
+  if (nextDate && kpiTimeframe.value === 'daily') {
+    kpiPeriodValue.value = nextDate
   }
-  return out
 })
 
 const handleOnline = async () => {
@@ -101,40 +171,75 @@ const handleReauth = async () => {
   }
 }
 
-const handleCreateSampleRecord = async () => {
-  isCreatingSample.value = true
+const openCreateModal = () => {
+  editingRecord.value = null
+  isFormModalOpen.value = true
+}
+
+const openEditModal = (record: JobApplicationRecord) => {
+  editingRecord.value = record
+  isFormModalOpen.value = true
+}
+
+const closeFormModal = () => {
+  isFormModalOpen.value = false
+  editingRecord.value = null
+}
+
+const handleFormSubmit = async (payload: ManualApplicationInput) => {
+  isSubmittingForm.value = true
   try {
-    const nowIso = new Date().toISOString()
-    const appliedDateLocal = getLocalDateString()
-    const sampleJob = {
-      title: 'Frontend Engineer (Phase 1 Test)',
-      company: 'Job Seek Assistant Demo Corp',
-      url: 'https://example.com/jobs/frontend-phase1-test',
-      platform: 'custom' as const,
-      location: 'Remote',
-      workplaceType: 'Remote' as const,
+    if (editingRecord.value) {
+      const ok = await applicationsStore.updateApplicationDetails(editingRecord.value.id, payload)
+      if (ok) {
+        closeFormModal()
+      }
     }
-    const record: JobApplicationRecord = {
-      id: crypto.randomUUID(),
-      schemaVersion: 1,
-      appliedAt: nowIso,
-      appliedDateLocal,
-      timezone: getLocalTimezone(),
-      status: 'applied',
-      statusUpdatedAt: nowIso,
-      method: 'manual_dashboard',
-      source: 'dashboard',
-      dedupeKey: normalizeDedupeKey(sampleJob),
-      job: sampleJob,
-      notes: 'Created from Phase 1 Web Dashboard to verify Google Drive appDataFolder read/write sync.',
-      createdAt: nowIso,
-      updatedAt: nowIso,
-      deletedAt: null,
+    else {
+      const created = await applicationsStore.createManualApplication(payload)
+      if (created) {
+        closeFormModal()
+      }
     }
-    await applicationsStore.upsertApplication(record)
   }
   finally {
-    isCreatingSample.value = false
+    isSubmittingForm.value = false
+  }
+}
+
+const handleInlineStatusChange = async (payload: { id: string; status: ApplicationStatus }) => {
+  updatingStatusIds.value = { ...updatingStatusIds.value, [payload.id]: true }
+  try {
+    await applicationsStore.updateApplicationStatus(payload.id, payload.status)
+  }
+  finally {
+    const next = { ...updatingStatusIds.value }
+    delete next[payload.id]
+    updatingStatusIds.value = next
+  }
+}
+
+const handleDrawerStatusChange = async (status: ApplicationStatus) => {
+  if (!selectedRecord.value) return
+  await handleInlineStatusChange({ id: selectedRecord.value.id, status })
+}
+
+const handleDrawerSaveNotes = async (notes: string) => {
+  if (!selectedRecord.value) return
+  await applicationsStore.updateApplicationNotes(selectedRecord.value.id, notes)
+}
+
+const handleDrawerDelete = async () => {
+  if (!selectedRecord.value) return
+  isDeletingRecord.value = true
+  try {
+    const ok = await applicationsStore.softDeleteApplication(selectedRecord.value.id)
+    if (ok) {
+      selectedRecordId.value = null
+    }
+  }
+  finally {
+    isDeletingRecord.value = false
   }
 }
 
@@ -187,8 +292,8 @@ onBeforeUnmount(() => {
       </button>
     </div>
 
-    <!-- Header & Sync Status -->
-    <div class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-gray-900 sm:flex-row sm:items-center">
+    <!-- Header & Primary Actions -->
+    <div class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-gray-900 sm:p-6 lg:flex-row lg:items-center">
       <div class="flex items-center gap-4">
         <img
           v-if="authStore.user?.picture"
@@ -197,96 +302,76 @@ onBeforeUnmount(() => {
           class="h-12 w-12 rounded-full ring-2 ring-indigo-100 dark:ring-indigo-900"
           referrerpolicy="no-referrer"
         >
-        <div>
-          <h1 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
+        <div class="min-w-0">
+          <h1 class="truncate text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
             {{ t('dashboard.header.welcome', { name: authStore.user?.name || '' }) }}
           </h1>
-          <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            {{ t('dashboard.header.subtitle') }}
-          </p>
+          <div class="mt-1 flex flex-wrap items-center gap-2 text-xs">
+            <span
+              class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+              :class="applicationsStore.syncStatus === 'synced'
+                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
+                : applicationsStore.syncStatus === 'offline'
+                  ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300'
+                  : applicationsStore.syncStatus === 'error'
+                    ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300'
+                    : 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300'"
+            >
+              <CheckCircle2 v-if="applicationsStore.syncStatus === 'synced'" class="h-3 w-3" />
+              <RefreshCw v-else-if="applicationsStore.syncStatus === 'syncing'" class="h-3 w-3 animate-spin" />
+              <Cloud v-else class="h-3 w-3" />
+              <span>{{ syncBadgeLabel }}</span>
+            </span>
+
+            <span class="text-slate-500 dark:text-slate-400">
+              {{ formattedLastSynced }}
+            </span>
+
+            <span
+              v-if="applicationsStore.hasPendingChanges"
+              class="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+            >
+              {{ t('dashboard.sync.pendingBadge', { count: applicationsStore.pendingYears.length }) }}
+            </span>
+          </div>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
-        <span
-          class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
-          :class="applicationsStore.syncStatus === 'synced'
-            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
-            : applicationsStore.syncStatus === 'offline'
-              ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300'
-              : applicationsStore.syncStatus === 'error'
-                ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300'
-                : 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300'"
+        <button
+          type="button"
+          class="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 transition-colors hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-gray-950 dark:text-slate-200 dark:hover:border-indigo-600 dark:hover:text-indigo-300"
+          @click="isTourOpen = true"
         >
-          <CheckCircle2 v-if="applicationsStore.syncStatus === 'synced'" class="h-3.5 w-3.5" />
-          <RefreshCw v-else-if="applicationsStore.syncStatus === 'syncing'" class="h-3.5 w-3.5 animate-spin" />
-          <Cloud v-else class="h-3.5 w-3.5" />
-          <span>{{ syncBadgeLabel }}</span>
-        </span>
+          <Compass class="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+          <span>{{ t('dashboard.actions.startTour') }}</span>
+        </button>
 
-        <span class="text-xs text-slate-500 dark:text-slate-400">
-          {{ formattedLastSynced }}
-        </span>
-
-        <span
-          v-if="applicationsStore.hasPendingChanges"
-          class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+        <button
+          type="button"
+          data-tour="add-manual"
+          class="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white shadow-sm shadow-indigo-600/20 transition-colors hover:bg-indigo-700"
+          @click="openCreateModal"
         >
-          {{ t('dashboard.sync.pendingBadge', { count: applicationsStore.pendingYears.length }) }}
-        </span>
+          <Plus class="h-4 w-4" />
+          <span>{{ t('dashboard.actions.addManual') }}</span>
+        </button>
       </div>
     </div>
 
-    <!-- Summary Cards (Phase 1 AppData Sync Overview) -->
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-gray-900">
-        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
-          {{ t('dashboard.summary.totalApplications') }}
-        </p>
-        <p class="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">
-          {{ applicationsStore.summary?.totalApplications ?? applicationsStore.allActiveRecords.length }}
-        </p>
-      </div>
-
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-gray-900">
-        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
-          {{ t('dashboard.summary.activeYears') }}
-        </p>
-        <p class="mt-2 text-xl font-bold text-indigo-600 dark:text-indigo-400">
-          {{ applicationsStore.availableYears.length ? applicationsStore.availableYears.join(', ') : t('dashboard.summary.noYears') }}
-        </p>
-      </div>
-
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-gray-900">
-        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
-          {{ t('dashboard.summary.driveFiles') }}
-        </p>
-        <p class="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">
-          {{ applicationsStore.remoteFiles.length }}
-        </p>
-      </div>
-
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-gray-900">
-        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
-          {{ t('dashboard.summary.cacheState') }}
-        </p>
-        <p class="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-emerald-600 dark:text-emerald-400">
-          <Database class="h-4 w-4" />
-          <span>{{ t('dashboard.summary.cacheReady') }}</span>
-        </p>
-      </div>
-    </div>
-
-    <!-- Empty State with Sample Sync Write Test -->
-    <div
-      v-if="applicationsStore.allActiveRecords.length === 0 && applicationsStore.syncStatus !== 'syncing'"
-      class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-700 dark:bg-gray-900"
+    <!-- Empty State Onboarding -->
+    <section
+      v-if="isEmptyState"
+      data-tour="empty-onboarding"
+      class="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center dark:border-slate-700 dark:bg-gray-900 sm:p-10"
     >
-      <FolderSync class="mx-auto h-10 w-10 text-indigo-600 dark:text-indigo-400" />
-      <h2 class="mt-4 text-lg font-bold text-slate-900 dark:text-white">
+      <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-400">
+        <FolderSync class="h-6 w-6" />
+      </span>
+      <h2 class="mt-4 text-lg font-extrabold text-slate-900 dark:text-white">
         {{ t('dashboard.empty.title') }}
       </h2>
-      <p class="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+      <p class="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
         {{ t('dashboard.empty.description', { version: config.public.extensionVersion }) }}
       </p>
       <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -294,112 +379,86 @@ onBeforeUnmount(() => {
           :href="config.public.edgeStoreUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700"
+          class="inline-flex h-10 items-center gap-2 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700"
         >
-          <span>{{ t('common.installEdge') }}</span>
+          <span>{{ t('dashboard.empty.installCta', { version: config.public.extensionVersion }) }}</span>
           <ExternalLink class="h-3.5 w-3.5" />
         </a>
+
         <button
           type="button"
-          :disabled="isCreatingSample"
-          class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 hover:border-indigo-400 hover:text-indigo-600 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-          @click="handleCreateSampleRecord"
+          class="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-800 transition-colors hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          @click="openCreateModal"
         >
-          <PlusCircle class="h-4 w-4" />
-          <span>{{ isCreatingSample ? t('dashboard.empty.creatingSample') : t('dashboard.empty.createSample') }}</span>
+          <Plus class="h-4 w-4" />
+          <span>{{ t('dashboard.actions.addManual') }}</span>
         </button>
-      </div>
-    </div>
-
-    <!-- AppData Raw JSON Inspector (Phase 1 Exit Criteria Verification) -->
-    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-gray-900">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-6 py-4 dark:border-slate-800">
-        <div class="flex items-center gap-3">
-          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-400">
-            <Code2 class="h-5 w-5" />
-          </span>
-          <div>
-            <h2 class="text-sm font-bold text-slate-900 dark:text-white">
-              {{ t('dashboard.inspector.title') }}
-            </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">
-              {{ t('dashboard.inspector.subtitle') }}
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:text-slate-200"
-          @click="isInspectorOpen = !isInspectorOpen"
-        >
-          <span>{{ isInspectorOpen ? t('dashboard.inspector.hide') : t('dashboard.inspector.show') }}</span>
-          <ChevronDown class="h-4 w-4 transition-transform" :class="{ 'rotate-180': isInspectorOpen }" />
-        </button>
-      </div>
-
-      <div v-if="isInspectorOpen" class="p-6">
-        <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
-          <button
-            type="button"
-            class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
-            :class="inspectorTab === 'summary'
-              ? 'bg-indigo-600 text-white'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'"
-            @click="inspectorTab = 'summary'"
-          >
-            {{ t('dashboard.inspector.summaryTab') }}
-          </button>
-          <button
-            type="button"
-            class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
-            :class="inspectorTab === 'years'
-              ? 'bg-indigo-600 text-white'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'"
-            @click="inspectorTab = 'years'"
-          >
-            {{ t('dashboard.inspector.yearsTab', { count: Object.keys(applicationsStore.yearEntries).length }) }}
-          </button>
-          <button
-            type="button"
-            class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
-            :class="inspectorTab === 'driveMeta'
-              ? 'bg-indigo-600 text-white'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'"
-            @click="inspectorTab = 'driveMeta'"
-          >
-            {{ t('dashboard.inspector.driveMetaTab', { count: applicationsStore.remoteFiles.length }) }}
-          </button>
-        </div>
-
-        <pre
-          v-if="inspectorTab === 'summary'"
-          class="mt-4 max-h-96 overflow-auto rounded-xl bg-slate-950 p-4 text-xs leading-relaxed text-emerald-300"
-        >{{ applicationsStore.summary ? JSON.stringify(applicationsStore.summary, null, 2) : t('dashboard.inspector.noData') }}</pre>
-
-        <pre
-          v-else-if="inspectorTab === 'years'"
-          class="mt-4 max-h-96 overflow-auto rounded-xl bg-slate-950 p-4 text-xs leading-relaxed text-indigo-200"
-        >{{ Object.keys(yearFilesPlain).length ? JSON.stringify(yearFilesPlain, null, 2) : t('dashboard.inspector.noData') }}</pre>
-
-        <pre
-          v-else
-          class="mt-4 max-h-96 overflow-auto rounded-xl bg-slate-950 p-4 text-xs leading-relaxed text-sky-200"
-        >{{ applicationsStore.remoteFiles.length ? JSON.stringify(applicationsStore.remoteFiles, null, 2) : t('dashboard.inspector.noData') }}</pre>
       </div>
     </section>
 
-    <!-- Phase 2 Roadmap Note -->
-    <div class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-6 dark:border-indigo-900/60 dark:bg-indigo-950/30">
-      <div class="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
-        <Sparkles class="h-3.5 w-3.5" />
-        <span>{{ t('dashboard.phase2Notice.badge') }}</span>
+    <!-- Active Dashboard Content: KPI Cards + 1-Year Heatmap + Application History -->
+    <template v-else>
+      <!-- KPI Cards with Harian / Bulanan / Tahunan Filter -->
+      <div data-tour="kpi-section">
+        <DashboardKpiCards
+          v-model:timeframe="kpiTimeframe"
+          v-model:period-value="kpiPeriodValue"
+          :records="applicationsStore.allActiveRecords"
+          :daily-counts="dailyCounts"
+          :available-years="applicationsStore.availableYears"
+        />
       </div>
-      <h2 class="mt-3 text-base font-bold text-slate-900 dark:text-white">
-        {{ t('dashboard.phase2Notice.title') }}
-      </h2>
-      <p class="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-        {{ t('dashboard.phase2Notice.description') }}
-      </p>
-    </div>
+
+      <!-- 1-Year Heatmap -->
+      <div data-tour="heatmap-section">
+        <DashboardHeatmap
+          v-model:period="heatmapPeriod"
+          v-model:selected-date="selectedDate"
+          :daily-counts="dailyCounts"
+          :available-years="applicationsStore.availableYears"
+        />
+      </div>
+
+      <!-- Applications History (Table Desktop / Cards Mobile) -->
+      <div data-tour="history-section">
+        <DashboardApplicationList
+          v-model:selected-date="selectedDate"
+          :records="applicationsStore.allActiveRecords"
+          :updating-ids="updatingStatusIds"
+          @select="selectedRecordId = $event.id"
+          @status-change="handleInlineStatusChange"
+          @add-manual="openCreateModal"
+        />
+      </div>
+    </template>
+
+    <!-- Interactive Spotlight User Guide Tour (Intro.js Style) -->
+    <DashboardTour
+      :open="isTourOpen"
+      :steps="tourSteps"
+      @close="isTourOpen = false"
+    />
+
+    <!-- Slide-over Detail Drawer -->
+    <DashboardApplicationDetailDrawer
+      :record="selectedRecord"
+      :is-saving-status="Boolean(selectedRecord && updatingStatusIds[selectedRecord.id])"
+      :is-deleting="isDeletingRecord"
+      @close="selectedRecordId = null"
+      @status-change="handleDrawerStatusChange"
+      @save-notes="handleDrawerSaveNotes"
+      @edit="selectedRecord && openEditModal(selectedRecord)"
+      @delete="handleDrawerDelete"
+    />
+
+    <!-- Manual Add / Edit Modal -->
+    <DashboardApplicationFormModal
+      :open="isFormModalOpen"
+      :editing-record="editingRecord"
+      :dedupe-map="applicationsStore.summary?.dedupeMap"
+      :is-submitting="isSubmittingForm"
+      @close="closeFormModal"
+      @submit="handleFormSubmit"
+    />
   </div>
 </template>

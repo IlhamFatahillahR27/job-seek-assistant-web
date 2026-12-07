@@ -29,7 +29,7 @@
   "nav": {
     "features": "Features",
     "howItWorks": "How It Works",
-    "screenshots": "Screenshots",
+    "privacy": "Privacy",
     "faq": "FAQ",
     "edgeStore": "Edge Store",
     "language": "Language",
@@ -352,16 +352,22 @@
   "auth": {
     "login": {
       "metaTitle": "Sign In — Job Seek Assistant Dashboard",
-      "title": "Sign In to Your Application Dashboard",
-      "subtitle": "Use the same Google account connected to your Job Seek Assistant Extension so your job applications sync automatically via Google Drive appDataFolder.",
-      "button": "Sign in with Google",
+      "title": "Welcome Back",
+      "subtitle": "Sign in with the same Google account used in your Extension.",
+      "button": "Continue with Google",
       "signingIn": "Connecting to Google...",
+      "showcaseBadge": "Privacy-First • Google Drive Sync",
+      "showcaseHeadline": "Track your job search momentum in one place.",
+      "pillZeroDb": "Zero-External-DB",
+      "pillDriveSync": "Drive appDataFolder",
+      "pillFree": "100% Free",
+      "scopesToggle": "Minimal permissions • No Gmail or personal Drive access",
       "missingClientIdTitle": "Google OAuth Client ID Not Configured",
       "missingClientIdBody": "Add NUXT_PUBLIC_GOOGLE_CLIENT_ID to your local .env file (using the same Shared Web Client ID as the Extension) to enable Google Sign-In.",
       "scopesTitle": "Permissions requested (Non-Sensitive Only):",
-      "scopeProfile": "Basic Google profile & email address (account display)",
-      "scopeAppData": "Google Drive appDataFolder (exclusively Job Seek Assistant JSON files)",
-      "noSensitiveNote": "The Web Dashboard never asks for permission to read your personal Drive files or access Gmail.",
+      "scopeProfile": "Basic Google profile & email address",
+      "scopeAppData": "Google Drive appDataFolder (Job Seek Assistant JSON files only)",
+      "noSensitiveNote": "The Dashboard never accesses your personal Drive files or Gmail.",
       "consentPrefix": "By signing in, you agree to our",
       "and": "and"
     },
@@ -384,7 +390,54 @@
     "metaTitle": "Dashboard — Job Seek Assistant",
     "nav": {
       "overview": "Overview",
+      "guide": "Guide",
       "settings": "Settings"
+    },
+    "actions": {
+      "addManual": "Add Application",
+      "startTour": "Dashboard Tour",
+      "edit": "Edit",
+      "delete": "Delete",
+      "save": "Save",
+      "cancel": "Cancel",
+      "openFullPage": "Full Page"
+    },
+    "tour": {
+      "stepOf": "Step {current} of {total}",
+      "skip": "Skip",
+      "prev": "Back",
+      "next": "Next",
+      "finish": "Done",
+      "steps": {
+        "nav": {
+          "title": "Dashboard Navigation",
+          "description": "Switch seamlessly between Overview to track applications and Settings to manage your account, theme, language, and sync diagnostics."
+        },
+        "sync": {
+          "title": "Google Drive Sync",
+          "description": "Your data syncs automatically with your private Google Drive appDataFolder and caches locally. Click anytime to pull the latest Extension updates."
+        },
+        "addManual": {
+          "title": "Add Manual Application",
+          "description": "Applied from mobile or outside the Extension? Log it manually here so it counts toward your Heatmap, Streak, and KPI metrics."
+        },
+        "emptyOnboarding": {
+          "title": "Log Your First Application",
+          "description": "Install the Edge Extension and click Applied on your first job listing, or add a manual entry to unlock your KPIs, Heatmap, and history table."
+        },
+        "kpi": {
+          "title": "KPI Cards & Period Filter",
+          "description": "Switch between Daily, Monthly, and Yearly views to inspect total applications vs. the prior period, Streak, average AI Match score, and Response Rate."
+        },
+        "heatmap": {
+          "title": "1-Year Activity Heatmap",
+          "description": "Hover over squares to inspect daily counts, switch between Last 12 Months or calendar years, and click any date to filter the table below."
+        },
+        "history": {
+          "title": "Application History & AI Details",
+          "description": "Search or filter applications, update pipeline status inline, and click any row to view full AI Match Analysis and auto-saved interview notes."
+        }
+      }
     },
     "header": {
       "welcome": "Hi, {name}",
@@ -410,34 +463,204 @@
       "description": "Your Google access token has expired (401). Your local changes remain safe in browser cache. Please sign in again to continue syncing.",
       "action": "Refresh Google Session"
     },
-    "summary": {
-      "totalApplications": "Active Applications",
-      "activeYears": "Recorded Years",
-      "driveFiles": "Files in appDataFolder",
-      "cacheState": "IndexedDB Cache",
-      "cacheReady": "Active (Local-First)",
-      "noYears": "None yet"
+    "kpi": {
+      "timeframes": {
+        "daily": "Daily",
+        "monthly": "Monthly",
+        "yearly": "Yearly"
+      },
+      "comparison": {
+        "vsYesterday": "vs yesterday",
+        "vsLastMonth": "vs last month",
+        "vsLastYear": "vs last year"
+      },
+      "reset": {
+        "today": "Today",
+        "thisMonth": "This Month",
+        "thisYear": "This Year"
+      },
+      "prevPeriod": "Previous period",
+      "nextPeriod": "Next period",
+      "selectDate": "Select KPI date",
+      "selectMonth": "Select KPI month",
+      "selectYear": "Select KPI year",
+      "totalTitle": "Total Applications",
+      "streakTitle": "Current Streak",
+      "longestStreak": "Longest streak: {count} days",
+      "daysUnit": "days",
+      "appliedToday": "Applied today",
+      "keepStreakHint": "Apply to 1 job today to keep your streak",
+      "avgScoreTitle": "Average AI Match",
+      "analyzedCount": "Across {count} AI-analyzed job(s)",
+      "noAnalyzedYet": "No AI analyses in this period",
+      "activeProgressTitle": "Active Progress",
+      "offersBadge": "{count} Offer",
+      "responseRate": "Response rate: {rate}%"
+    },
+    "heatmap": {
+      "title": "1-Year Application Activity",
+      "summary": "{count} applications across {days} active days",
+      "rolling12m": "Last 12 Months",
+      "periodSelector": "Select heatmap period",
+      "selectedDateChip": "Date: {date}",
+      "days": {
+        "mon": "Mon",
+        "wed": "Wed",
+        "fri": "Fri"
+      },
+      "tooltipZero": "No applications on {date}",
+      "tooltipOne": "1 application on {date}",
+      "tooltipMany": "{count} applications on {date}",
+      "clickHint": "Click any day square to filter your application history below.",
+      "less": "Less",
+      "more": "More",
+      "level0": "0 applications",
+      "level1": "1 application",
+      "level2": "2–3 applications",
+      "level3": "4–5 applications",
+      "level4": "6+ applications"
+    },
+    "status": {
+      "applied": "Applied",
+      "screening": "Screening",
+      "interview": "Interview",
+      "technical_test": "Technical Test",
+      "offer": "Offer",
+      "rejected": "Rejected",
+      "no_response": "No Response"
+    },
+    "platform": {
+      "linkedin": "LinkedIn",
+      "glints": "Glints",
+      "jobstreet": "Jobstreet",
+      "indeed": "Indeed",
+      "instagram": "Instagram",
+      "custom": "Career Site",
+      "other": "Other"
+    },
+    "method": {
+      "gmail_extension_direct": "Gmail Extension",
+      "gmail_extension_draft": "Gmail Draft",
+      "portal_extension": "Portal Extension",
+      "manual_dashboard": "Manual Entry"
+    },
+    "workplace": {
+      "Remote": "Remote",
+      "Hybrid": "Hybrid",
+      "On-site": "On-site",
+      "Unspecified": "Unspecified"
+    },
+    "list": {
+      "title": "Application History",
+      "showingCount": "Showing {start}–{end} of {total} applications",
+      "searchPlaceholder": "Search role, company, location, or notes...",
+      "clearSearch": "Clear search",
+      "filterStatus": "Filter by status",
+      "allStatuses": "All Statuses",
+      "filterPlatform": "Filter by platform",
+      "allPlatforms": "All Platforms",
+      "filterAnalysis": "Filter by AI analysis",
+      "allAnalysis": "All Analysis",
+      "withAnalysis": "With AI Analysis",
+      "withoutAnalysis": "Without AI Analysis",
+      "sortBy": "Sort by",
+      "sortNewest": "Newest",
+      "sortOldest": "Oldest",
+      "sortHighestScore": "Highest AI Score",
+      "dateRange": "Date range",
+      "dateFrom": "Start date",
+      "dateTo": "End date",
+      "resetFilters": "Reset Filters",
+      "noMatchTitle": "No matching applications",
+      "noMatchDescription": "Try adjusting your search query or resetting active filters.",
+      "noAnalysisBadge": "No Analysis",
+      "changeStatusAria": "Change status for {title}",
+      "columns": {
+        "positionCompany": "Role & Company",
+        "platform": "Platform",
+        "dateMethod": "Date & Method",
+        "aiScore": "AI Score",
+        "status": "Status"
+      },
+      "pageOf": "Page {page} of {total}",
+      "prevPage": "Previous",
+      "nextPage": "Next"
+    },
+    "detail": {
+      "metaTitle": "Application Detail — Job Seek Assistant",
+      "drawerTitle": "Application Detail",
+      "backToDashboard": "Back to Dashboard",
+      "notFoundTitle": "Application Not Found",
+      "notFoundDescription": "This record may have been deleted or has not finished syncing yet.",
+      "statusLabel": "Status",
+      "openJobLink": "Open Listing",
+      "deleteConfirmTitle": "Delete this application record?",
+      "deleteConfirmBody": "This record will be soft-deleted and synced safely to your Google Drive.",
+      "deleting": "Deleting...",
+      "confirmDelete": "Yes, Delete",
+      "aiSectionTitle": "AI Match & Gap Analysis",
+      "analyzedAt": "Analyzed on {time}",
+      "matchedSkills": "Matched Skills ({count})",
+      "missingSkills": "Missing Skills & Mitigation ({count})",
+      "interviewTips": "Interview Tips",
+      "noAnalysisTitle": "This application was logged without AI match analysis.",
+      "noAnalysisDescription": "You can still track pipeline status, save interview notes, and review any saved job snippet below.",
+      "descriptionSnippetTitle": "Job Description Snippet",
+      "emailSectionTitle": "Email Dispatch Metadata (Gmail)",
+      "emailDirect": "Sent Directly",
+      "emailDraft": "Saved as Draft",
+      "emailRecipient": "Recruiter Email",
+      "emailSentAt": "Dispatched At",
+      "emailSubject": "Email Subject",
+      "emailAttachment": "CV Attachment",
+      "recruiterEmail": "Recruiter Email",
+      "notesTitle": "Personal Notes",
+      "notesSaving": "Saving...",
+      "notesSaved": "Saved",
+      "notesPlaceholder": "Add interview schedule, HR contact, salary expectations, meeting links, or reflections..."
+    },
+    "form": {
+      "createTitle": "Add Manual Application",
+      "createSubtitle": "Log applications submitted from mobile or other portals directly to your Heatmap & Google Drive.",
+      "editTitle": "Edit Application Details",
+      "editSubtitle": "Update job info, application date, pipeline status, or personal notes.",
+      "requiredError": "Job title, company name, and application date are required.",
+      "invalidUrlError": "Invalid job URL format (must start with https:// or http://).",
+      "duplicateWarning": "A similar application was already logged on {date} with status {status}. You can still save if you intentionally re-applied.",
+      "titleLabel": "Job Title",
+      "titlePlaceholder": "e.g. Senior Frontend Engineer",
+      "companyLabel": "Company Name",
+      "companyPlaceholder": "e.g. Acme Technologies",
+      "dateLabel": "Application Date",
+      "urlLabel": "Job Listing URL (Optional)",
+      "urlPlaceholder": "https://www.linkedin.com/jobs/view/...",
+      "platformLabel": "Platform",
+      "statusLabel": "Status",
+      "locationLabel": "Location (Optional)",
+      "locationPlaceholder": "e.g. Jakarta / Remote",
+      "workplaceLabel": "Workplace Type",
+      "recruiterEmailLabel": "Recruiter Email (Optional)",
+      "recruiterEmailPlaceholder": "hr{'@'}company.com",
+      "notesLabel": "Notes (Optional)",
+      "notesPlaceholder": "Additional details, referral, or salary range...",
+      "saving": "Saving...",
+      "saveChanges": "Save Changes",
+      "submitCreate": "Save Application"
     },
     "empty": {
-      "title": "No Application Data in Your Google Drive Yet",
-      "description": "Your Google account does not have jsa-summary-index.v1.json in appDataFolder yet. Install Extension v{version}+ and click Applied on your first job listing, or test syncing with the button below.",
-      "createSample": "Test Write 1 Sample Record to appDataFolder",
-      "creatingSample": "Saving sample record..."
+      "title": "No Applications Logged Yet",
+      "description": "Install Job Seek Assistant Extension v{version}+ and click Applied on your first job listing, or log your first application manually.",
+      "installCta": "Install Extension on Edge (v{version}+)"
     },
     "inspector": {
-      "title": "AppData Folder JSON Inspector (Phase 1 Verification)",
-      "subtitle": "Displays raw jsa-summary-index.v1.json & yearly files loaded from Google Drive appDataFolder.",
+      "title": "appDataFolder JSON Diagnostics",
+      "subtitle": "Inspect raw jsa-summary-index.v1.json & yearly files synced from Google Drive.",
       "show": "Show JSON",
       "hide": "Hide JSON",
       "summaryTab": "Summary Index (v1)",
       "yearsTab": "Year Files ({count})",
       "driveMetaTab": "Drive Metadata ({count})",
       "noData": "No JSON content stored yet."
-    },
-    "phase2Notice": {
-      "badge": "Phase 1 Complete — Auth & Sync Foundation Active",
-      "title": "Coming in Phase 2: 1-Year Heatmap, KPIs, History Table & AI Analysis Drawer",
-      "description": "Google OAuth authentication, DriveAppDataService, IndexedDB caching, and the Conflict Merge Engine are now active. The 1-Year Heatmap, Streak cards, filterable table, AI analysis detail drawer, manual entry modal, and guide video slot will plug directly into this store in Phase 2 (WEB-4 to WEB-6)."
     },
     "settings": {
       "metaTitle": "Settings — Job Seek Assistant Dashboard",
@@ -452,6 +675,61 @@
       "securityTitle": "Privacy & Access",
       "revokeLink": "Manage App Permissions in Google Account",
       "logoutDesc": "Signing out revokes your active session token and clears all local IndexedDB cache on this browser."
+    }
+  },
+  "guide": {
+    "banner": {
+      "title": "New to Extension v1.3.0+?",
+      "cta": "Watch the quick setup guide & chapters"
+    },
+    "video": {
+      "title": "Extension Video Walkthrough",
+      "subtitle": "Learn how to install the Extension, connect your Drive CV, run AI analysis, and auto-sync to this Dashboard.",
+      "playButton": "Play Extension guide video",
+      "clickToPlay": "Click to play walkthrough video",
+      "durationBadge": "~3 min walkthrough",
+      "fallbackBadge": "Interactive Guide • Final Video Coming Soon",
+      "fallbackNote": "Click any chapter on the right to preview each setup step. The final video player will appear here automatically once the YouTube URL is configured.",
+      "fallbackLocaleNote": "This video is currently available in one language with closed captions (CC).",
+      "chaptersTitle": "Quick Chapters & Steps",
+      "privacyNote": "Bandwidth-friendly: video only loads when clicked (youtube-nocookie privacy embed)."
+    },
+    "chapters": {
+      "install": {
+        "title": "Install Extension v1.3.0 & Sign In",
+        "description": "Install from Microsoft Edge Add-ons Store and sign in with the same Google account used on this Dashboard."
+      },
+      "cv": {
+        "title": "Select Your CV from Google Drive",
+        "description": "Link your PDF or Google Docs resume—text is extracted locally inside your browser."
+      },
+      "analyze": {
+        "title": "Extract & Analyze Jobs with AI",
+        "description": "Open jobs on LinkedIn, Glints, Jobstreet, Indeed, or Instagram to inspect match scores and skill gaps."
+      },
+      "apply": {
+        "title": "Send via Gmail / Click Applied",
+        "description": "Dispatch tailored emails with auto-log enabled, or mark Applied even without running AI analysis."
+      },
+      "dashboard": {
+        "title": "Track Heatmap & Pipeline in Dashboard",
+        "description": "Monitor daily streaks, filter history, revisit full AI insights, and save interview notes."
+      }
+    },
+    "page": {
+      "metaTitle": "Extension Video Guide — Job Seek Assistant",
+      "title": "Extension Setup & Video Guide",
+      "subtitle": "Step-by-step guide to connect Job Seek Assistant Extension v{version}+ with your Web Dashboard.",
+      "tips": {
+        "noAiTitle": "Log Applications Without AI Analysis",
+        "noAiBody": "In a hurry? Click Applied directly in the Extension or add manually here—it still counts toward your Heatmap & streaks.",
+        "gmailAutoTitle": "Automatic Gmail Dispatch Logging",
+        "gmailAutoBody": "When sending applications from the Extension Email tab, recipient, subject, and CV attachment metadata are logged automatically.",
+        "sameAccountTitle": "Use the Same Google Account",
+        "sameAccountBody": "Make sure both the Extension and Web Dashboard are signed into the same Google account so Google Drive appDataFolder syncs seamlessly."
+      },
+      "readyTitle": "Ready to track your job search momentum?",
+      "readyBody": "Head back to your Dashboard to explore your 1-Year Heatmap, KPIs, and application history."
     }
   }
 }
