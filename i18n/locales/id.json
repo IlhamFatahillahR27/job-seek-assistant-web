@@ -1,0 +1,457 @@
+{
+  "brand": {
+    "name": "Job Seek Assistant",
+    "shortName": "JSA",
+    "tagline": "Asisten Lamaran Kerja Berbasis AI dengan Memori CV Akurat, Ekstraksi Loker Otomatis, Pembuat Email Multi-Bahasa, dan Dashboard Heatmap 1 Tahun."
+  },
+  "common": {
+    "installEdge": "Pasang di Microsoft Edge",
+    "openDashboard": "Buka Dashboard",
+    "loginGoogle": "Masuk dengan Google",
+    "signInRegister": "Masuk / Daftar",
+    "logout": "Keluar",
+    "syncNow": "Sync Sekarang",
+    "syncing": "Menyinkronkan...",
+    "close": "Tutup",
+    "backHome": "Kembali ke Beranda",
+    "viewGithub": "Lihat Kode di GitHub",
+    "extensionRequired": "Memerlukan Extension v{version}+",
+    "loading": "Memuat...",
+    "learnMore": "Pelajari Selengkapnya",
+    "copy": "Salin",
+    "copied": "Tersalin"
+  },
+  "theme": {
+    "toggle": "Ubah tema tampilan",
+    "light": "Mode Terang",
+    "dark": "Mode Gelap"
+  },
+  "nav": {
+    "features": "Fitur",
+    "howItWorks": "Cara Kerja",
+    "screenshots": "Screenshot",
+    "faq": "FAQ",
+    "edgeStore": "Edge Store",
+    "language": "Bahasa",
+    "menu": "Menu navigasi"
+  },
+  "footer": {
+    "description": "Ekosistem gratis & open-source untuk membantu pencari kerja menganalisa kecocokan CV tanpa halusinasi AI, mengirim lamaran via Gmail, dan melacak progres di Google Drive Anda sendiri.",
+    "productTitle": "Produk",
+    "legalTitle": "Legal & Privasi",
+    "resourcesTitle": "Sumber Daya",
+    "links": {
+      "edgeStore": "Microsoft Edge Add-ons",
+      "dashboard": "Web Dashboard",
+      "features": "Fitur Utama",
+      "howItWorks": "Cara Kerja",
+      "privacy": "Kebijakan Privasi",
+      "terms": "Syarat & Ketentuan",
+      "github": "Repositori GitHub",
+      "faq": "Pertanyaan Umum"
+    },
+    "rights": "© {year} Job Seek Assistant. Gratis & Open Source.",
+    "zeroDbNote": "Zero-External-Database • Data disimpan di Google Drive Anda."
+  },
+  "errors": {
+    "notFoundTitle": "Halaman Tidak Ditemukan",
+    "notFoundDescription": "Maaf, halaman yang Anda cari tidak tersedia atau telah dipindahkan.",
+    "genericTitle": "Terjadi Kesalahan",
+    "genericDescription": "Mohon muat ulang halaman atau kembali ke beranda."
+  },
+  "landing": {
+    "meta": {
+      "title": "Job Seek Assistant — Asisten Lamaran Kerja AI & Dashboard Heatmap 1 Tahun",
+      "description": "Analisa kecocokan CV anti-halusinasi, pembuat email lamaran multi-bahasa via Gmail, dan pelacak lamaran kerja Heatmap 1 Tahun berbasis Google Drive. Gratis & Privacy-First."
+    },
+    "hero": {
+      "badge": "Gratis • Open Source • Privacy-First",
+      "title": "Lamar Kerja Lebih Cerdas,",
+      "titleAccent": "Lacak Progres Tanpa Ribet",
+      "subtitle": "Analisa kecocokan CV tanpa halusinasi AI, kirim lamaran lewat Gmail, dan pantau konsistensi harian lewat Heatmap 1 Tahun—tersimpan privat di Google Drive Anda.",
+      "ctaPrimary": "Pasang di Microsoft Edge",
+      "ctaHowItWorks": "Lihat Cara Kerja",
+      "trustNote": "Zero-External-DB • Extension v{version}+",
+      "highlights": {
+        "groundedTitle": "Anti-Halusinasi",
+        "groundedSub": "Bukti nyata dari CV",
+        "gmailTitle": "Kirim via Gmail",
+        "gmailSub": "Lampir PDF CV & auto-log",
+        "privacyTitle": "Zero-Database",
+        "privacySub": "Privat di Google Drive"
+      },
+      "mockup": {
+        "fanHint": "Arahkan kursor ke kartu untuk melihat detail",
+        "tabs": {
+          "analysis": "Analisa AI",
+          "email": "Email Gmail",
+          "heatmap": "Heatmap"
+        },
+        "extensionBadge": "Side Panel",
+        "jobTitle": "Senior Frontend Engineer",
+        "company": "PT Teknologi Nusantara • Hybrid",
+        "matchLabel": "AI Match",
+        "matchLevel": "High Match",
+        "matchedTitle": "Matched Skills",
+        "matched1": "Vue 3 / Nuxt & TypeScript (Dashboard SaaS)",
+        "matched2": "Performance Optimization (Lighthouse 95+)",
+        "missingTitle": "Gap Utama",
+        "missing1": "GraphQL (Preferred) — soroti pengalaman REST API",
+        "appliedButton": "Tandai Applied",
+        "appliedDone": "Tercatat Applied",
+        "emailTo": "Kepada",
+        "emailSubject": "Lamaran Senior Frontend Engineer — CV",
+        "emailPreview": "Halo Tim Rekrutmen, pengalaman saya membangun aplikasi Vue/Nuxt skala produksi sangat selaras dengan posisi ini...",
+        "emailAutoLog": "Auto-log ke Dashboard",
+        "emailSendBtn": "Kirim via Gmail",
+        "dashboardBadge": "Heatmap 1 Tahun",
+        "streakLabel": "Streak",
+        "streakValue": "12 Hari",
+        "totalLabel": "Lamaran",
+        "totalValue": "48",
+        "interviewLabel": "Interview",
+        "interviewValue": "6",
+        "syncedText": "Tersinkron ke Drive appDataFolder"
+      }
+    },
+    "portals": {
+      "eyebrow": "Multi-Portal Scraper & Vision AI",
+      "label": "Bekerja otomatis di portal loker favorit Anda",
+      "badgeCount": "6+ Portal & ATS",
+      "items": {
+        "linkedin": "LinkedIn Jobs",
+        "glints": "Glints",
+        "jobstreet": "Jobstreet / SEEK",
+        "indeed": "Indeed",
+        "instagram": "Instagram Flyers",
+        "careerSites": "Greenhouse, Lever & ATS"
+      },
+      "tags": {
+        "scraper": "DOM Scraper",
+        "vision": "Vision AI",
+        "universal": "Universal ATS"
+      }
+    },
+    "features": {
+      "eyebrow": "Fitur Unggulan",
+      "title": "Satu Alur dari Riset Loker hingga Offer",
+      "subtitle": "Extension ringan di panel samping + Web Dashboard untuk memantau konsistensi.",
+      "items": {
+        "aiMatch": {
+          "title": "AI Match Anti-Halusinasi",
+          "description": "Skor kecocokan 0–100% berbasis bukti nyata dari CV Anda, lengkap dengan gap skill dan tips interview."
+        },
+        "emailGmail": {
+          "title": "Email Multi-Tone & Gmail",
+          "description": "Buat draf Formal, Impact, atau Concise dalam ID/EN, lalu kirim via Gmail bersama lampiran PDF CV."
+        },
+        "cvMemory": {
+          "title": "Google Drive CV Memory",
+          "description": "Pilih CV PDF atau Docs dari Drive. Teks diekstrak lokal di browser dengan auto-sync perubahan."
+        },
+        "scraper": {
+          "title": "Multi-Portal & Poster Vision",
+          "description": "Ekstrak loker 1 klik dari portal populer hingga membaca gambar poster lowongan di Instagram."
+        },
+        "heatmap": {
+          "title": "Heatmap 1 Tahun & Pipeline",
+          "description": "Lacak konsistensi harian ala GitHub, streak, KPI, dan status lamaran dari Applied sampai Offer."
+        },
+        "privacy": {
+          "title": "100% Privacy-First",
+          "description": "Tanpa database eksternal. Riwayat tersimpan eksklusif di Google Drive appDataFolder milik Anda."
+        }
+      }
+    },
+    "howItWorks": {
+      "eyebrow": "Cara Kerja",
+      "title": "4 Langkah Singkat Memulai",
+      "subtitle": "Dari instalasi hingga pantau interview dalam hitungan menit.",
+      "steps": {
+        "step1": {
+          "title": "Pasang & Pilih CV",
+          "description": "Instal Extension di Edge, login Google, lalu pilih berkas CV dari Drive."
+        },
+        "step2": {
+          "title": "Ekstrak & Analisa AI",
+          "description": "Buka loker favorit lalu klik Ekstrak untuk melihat skor kecocokan & gap skill."
+        },
+        "step3": {
+          "title": "Kirim Gmail / Applied",
+          "description": "Kirim email lamaran (auto-log) atau tekan tombol Applied tanpa harus analisa AI."
+        },
+        "step4": {
+          "title": "Pantau Heatmap",
+          "description": "Buka Dashboard untuk memantau streak harian, hasil analisa, dan status interview."
+        }
+      },
+      "videoNoticeTitle": "Video Panduan Interaktif — Segera di Phase 2",
+      "videoNoticeBody": "Panduan visual bilingual untuk Extension v{version}+ akan hadir langsung di sini."
+    },
+    "screenshots": {
+      "eyebrow": "Tampilan Produk",
+      "title": "Bersih & Fokus Tanpa Mengganggu Tab",
+      "subtitle": "Side Panel Extension dan Web Dashboard yang saling tersinkronisasi.",
+      "zoomHint": "Perbesar",
+      "placeholderBadge": "Pratinjau UI • Screenshot HD final di rilis penuh",
+      "tabs": {
+        "analysis": {
+          "label": "Analisa AI",
+          "title": "Side Panel — Analisa Kecocokan AI",
+          "description": "Skor 0–100%, bukti kutipan CV, missing skills, dan poin interview dalam satu panel."
+        },
+        "email": {
+          "label": "Email & Gmail",
+          "title": "Side Panel — Email Multi-Tone & Gmail",
+          "description": "Pilih gaya bahasa ID/EN, lampirkan PDF CV dari Drive, dan auto-log sebagai Applied."
+        },
+        "instagram": {
+          "label": "Poster Instagram",
+          "title": "Side Panel — Poster Loker Instagram (Vision AI)",
+          "description": "Baca teks caption dan gambar poster sekaligus deteksi email rekruter otomatis."
+        },
+        "dashboard": {
+          "label": "Web Dashboard",
+          "title": "Web Dashboard — Heatmap 1 Tahun & Riwayat",
+          "description": "Pantau aktivitas setahun penuh sesuai timezone lokal, streak, dan riwayat analisa."
+        }
+      }
+    },
+    "privacy": {
+      "eyebrow": "Keamanan & Transparansi",
+      "title": "Data Karir Sepenuhnya Milik Anda",
+      "subtitle": "Zero-External-Database — CV, email, dan riwayat tidak pernah melewati server kami.",
+      "cards": {
+        "appData": {
+          "title": "Google Drive appDataFolder",
+          "description": "Disimpan dalam JSON privat di Drive Anda, terisolasi dari file pribadi lain."
+        },
+        "byok": {
+          "title": "BYOK Gemini API Key",
+          "description": "Browser terhubung langsung ke Google AI Studio memakai API Key gratis Anda."
+        },
+        "leastPrivilege": {
+          "title": "Non-Sensitive Scopes",
+          "description": "Web hanya meminta profil dasar & appDataFolder. Akses CV/Gmail tetap di Extension."
+        },
+        "openSource": {
+          "title": "Open Source di GitHub",
+          "description": "Kode sumber Extension terbuka dan bebas diaudit kapan saja."
+        }
+      },
+      "ctaPrivacy": "Kebijakan Privasi",
+      "ctaGithub": "Audit di GitHub"
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Pertanyaan Umum",
+      "subtitle": "Jawaban singkat soal biaya, privasi, browser, dan sinkronisasi.",
+      "items": {
+        "q1": {
+          "question": "Apakah Job Seek Assistant benar-benar gratis?",
+          "answer": "Ya, 100% gratis dan open-source tanpa biaya langganan maupun batasan jumlah lamaran."
+        },
+        "q2": {
+          "question": "Di mana CV dan riwayat lamaran disimpan?",
+          "answer": "Tidak ada server database kami. CV diproses lokal di browser, sementara riwayat disimpan di appDataFolder Google Drive Anda sendiri plus cache lokal IndexedDB."
+        },
+        "q3": {
+          "question": "Apakah wajib punya Google Gemini API Key?",
+          "answer": "Hanya untuk fitur Analisa AI & pembuat email di Extension (pakai API Key gratis Google AI Studio). Mencatat lamaran di Dashboard tidak butuh API Key."
+        },
+        "q4": {
+          "question": "Apakah bisa dipakai di Google Chrome?",
+          "answer": "Rilis resmi saat ini di Microsoft Edge Add-ons Store (v116+). Pengguna Chrome bisa memasang versi unpacked dari GitHub; Chrome Web Store menyusul di Fase 2."
+        },
+        "q5": {
+          "question": "Bisa catat lamaran tanpa Analisa AI?",
+          "answer": "Bisa! Klik Applied langsung di Extension atau tambah manual di Dashboard—tetap masuk ke Heatmap dengan label 'Tanpa Analisa'."
+        },
+        "q6": {
+          "question": "Bagaimana cara mencabut akses Google?",
+          "answer": "Klik Keluar di Dashboard (mencabut token & menghapus cache lokal) atau cabut permanen lewat myaccount.google.com/permissions."
+        }
+      }
+    },
+    "finalCta": {
+      "title": "Siap Melamar Kerja Lebih Terukur?",
+      "subtitle": "Pasang Extension di Microsoft Edge sekarang—gratis selamanya.",
+      "primary": "Pasang di Microsoft Edge",
+      "secondary": "Masuk ke Dashboard"
+    }
+  },
+  "legal": {
+    "lastUpdated": "Terakhir diperbarui: Desember 2026",
+    "privacy": {
+      "metaTitle": "Kebijakan Privasi — Job Seek Assistant",
+      "metaDescription": "Kebijakan Privasi resmi Job Seek Assistant Web Dashboard & Browser Extension: arsitektur Zero-External-Database, penggunaan Google Drive appDataFolder, dan hak privasi pengguna.",
+      "title": "Kebijakan Privasi",
+      "intro": "Job Seek Assistant dirancang dengan prinsip Privacy-First dan Zero-External-Database. Dokumen ini menjelaskan secara transparan bagaimana Job Seek Assistant Web App dan Browser Extension mengakses, menggunakan, menyimpan, dan melindungi data akun Google Anda.",
+      "sections": {
+        "overview": {
+          "title": "1. Arsitektur Zero-External-Database",
+          "body": "Kami TIDAK mengoperasikan server database eksternal untuk menyimpan CV, isi email lamaran, catatan pribadi, maupun riwayat lamaran kerja Anda. Seluruh operasi berjalan langsung di sisi klien (browser Anda) menuju Google API resmi menggunakan akun Google milik Anda sendiri."
+        },
+        "scopes": {
+          "title": "2. Izin Google OAuth (Scopes) yang Digunakan",
+          "body": "Web Dashboard menerapkan prinsip Least Privilege dan HANYA meminta izin non-sensitif berikut:",
+          "items": {
+            "email": "userinfo.email — Menampilkan alamat email akun yang sedang masuk dan memisahkan cache lokal antar akun.",
+            "profile": "userinfo.profile — Menampilkan nama dan foto profil Google Anda pada antarmuka Dashboard.",
+            "appdata": "drive.appdata — Membaca dan menulis file JSON riwayat lamaran (jsa-summary-index.v1.json & jsa-applications-YYYY.v1.json) secara eksklusif di folder tersembunyi khusus aplikasi (appDataFolder) Google Drive Anda. Aplikasi TIDAK dapat melihat, membaca, atau mengubah file pribadi lain di Google Drive Anda melalui scope ini."
+          },
+          "extensionNote": "Catatan Extension: Izin tambahan seperti membaca file CV yang Anda pilih (drive.readonly) serta membuat/mengirim email (gmail.compose / gmail.send) HANYA diminta di Browser Extension sesuai aksi eksplisit Anda, dan tidak pernah diminta oleh Web Dashboard."
+        },
+        "storage": {
+          "title": "3. Penyimpanan Data & Cache Lokal",
+          "body": "Data lamaran disimpan di appDataFolder Google Drive milik Anda agar tersinkronisasi aman antara Extension dan Web Dashboard. Untuk mempercepat tampilan (<150 ms) dan mendukung akses saat offline, Web Dashboard menyimpan salinan sementara di IndexedDB browser Anda, sedangkan token akses OAuth hanya disimpan di sessionStorage browser selama sesi aktif dan tidak pernah dikirim ke server pihak ketiga. Saat Anda menekan Logout, token sesi dicabut dan seluruh cache lokal IndexedDB untuk akun Anda dihapus."
+        },
+        "aiKey": {
+          "title": "4. Google Gemini API (BYOK)",
+          "body": "Fitur Analisa Kecocokan CV dan Pembuat Email pada Extension berjalan dengan skema Bring Your Own Key (BYOK). Teks lowongan dan teks CV dikirim langsung dari browser Anda ke Google Gemini API memakai API Key pribadi Anda sesuai kebijakan privasi Google AI."
+        },
+        "limitedUse": {
+          "title": "5. Kepatuhan Google API Services User Data Policy",
+          "body": "Penggunaan dan pemindahan informasi yang diterima Job Seek Assistant dari Google API ke aplikasi lain sepenuhnya mematuhi Google API Services User Data Policy, termasuk persyaratan Limited Use. Kami tidak pernah menjual, menyewakan, atau menggunakan data pengguna untuk iklan maupun pelatihan model AI."
+        },
+        "control": {
+          "title": "6. Hak Kontrol, Penghapusan Data & Kontak",
+          "body": "Anda memegang kendali penuh atas data Anda. Anda dapat menghapus catatan lamaran kapan saja melalui Dashboard, menghapus data tersembunyi aplikasi melalui pengaturan Kelola Aplikasi di Google Drive, atau mencabut akses OAuth kapan saja melalui myaccount.google.com/permissions. Untuk pertanyaan atau laporan keamanan, silakan buka issue di repositori GitHub resmi kami."
+        }
+      }
+    },
+    "terms": {
+      "metaTitle": "Syarat & Ketentuan — Job Seek Assistant",
+      "metaDescription": "Syarat dan Ketentuan penggunaan Job Seek Assistant Web App dan Browser Extension.",
+      "title": "Syarat & Ketentuan Layanan",
+      "intro": "Dengan mengakses atau menggunakan Job Seek Assistant Web App maupun Browser Extension, Anda menyetujui syarat dan ketentuan penggunaan berikut.",
+      "sections": {
+        "usage": {
+          "title": "1. Sifat Layanan Gratis & Open Source",
+          "body": "Job Seek Assistant disediakan secara gratis sebagai alat bantu produktivitas pencarian kerja. Kode sumber Extension bersifat open-source dan tunduk pada lisensi yang tercantum pada repositori GitHub resmi."
+        },
+        "responsibility": {
+          "title": "2. Tanggung Jawab Pengguna",
+          "body": "Anda bertanggung jawab penuh atas keakuratan isi CV, peninjauan ulang setiap email lamaran sebelum dikirim melalui Gmail, penggunaan Google Gemini API Key pribadi Anda, serta kepatuhan terhadap ketentuan masing-masing portal lowongan kerja yang Anda kunjungi."
+        },
+        "thirdParty": {
+          "title": "3. Ketergantungan Layanan Pihak Ketiga",
+          "body": "Sinkronisasi data bergantung pada ketersediaan Google Drive API dan autentikasi Google OAuth. Kami tidak bertanggung jawab atas gangguan layanan, perubahan kuota, atau pemeliharaan dari pihak Google maupun portal karir pihak ketiga."
+        },
+        "disclaimer": {
+          "title": "4. Penafian Jaminan (As-Is)",
+          "body": "Layanan disediakan sebagaimana adanya ('as is') tanpa jaminan tersurat maupun tersirat, termasuk jaminan diterimanya lamaran kerja atau ketiadaan gangguan teknis. Skor analisa AI bersifat rekomendasi pendukung keputusan."
+        },
+        "changes": {
+          "title": "5. Perubahan Ketentuan",
+          "body": "Kami dapat memperbarui syarat dan ketentuan ini seiring pengembangan fitur baru. Tanggal pembaruan terbaru akan selalu dicantumkan di bagian atas halaman ini."
+        }
+      }
+    }
+  },
+  "auth": {
+    "login": {
+      "metaTitle": "Masuk — Job Seek Assistant Dashboard",
+      "title": "Masuk ke Dashboard Lamaran",
+      "subtitle": "Gunakan akun Google yang sama dengan Extension Job Seek Assistant agar seluruh lamaran Anda tersinkronisasi otomatis melalui Google Drive appDataFolder.",
+      "button": "Masuk dengan Google",
+      "signingIn": "Menghubungkan ke Google...",
+      "missingClientIdTitle": "Konfigurasi Google OAuth Client ID Belum Diisi",
+      "missingClientIdBody": "Tambahkan NUXT_PUBLIC_GOOGLE_CLIENT_ID pada file .env lokal (gunakan Shared Web Client ID yang sama dengan Extension) untuk mengaktifkan login Google.",
+      "scopesTitle": "Izin yang diminta (Non-Sensitive Only):",
+      "scopeProfile": "Profil dasar & email Google Anda (tampilan akun)",
+      "scopeAppData": "Google Drive appDataFolder (hanya file JSON milik Job Seek Assistant)",
+      "noSensitiveNote": "Web Dashboard tidak pernah meminta izin membaca file Drive pribadi maupun akses Gmail.",
+      "consentPrefix": "Dengan masuk, Anda menyetujui",
+      "and": "dan"
+    },
+    "callback": {
+      "title": "Memproses Autentikasi Google...",
+      "subtitle": "Mohon tunggu sebentar, Anda akan segera diarahkan ke Dashboard.",
+      "errorTitle": "Login Google Gagal",
+      "backToLogin": "Kembali ke Halaman Masuk"
+    },
+    "errors": {
+      "popupClosed": "Jendela login Google ditutup sebelum proses selesai. Silakan coba lagi.",
+      "accessDenied": "Izin akses Google ditolak. Dashboard memerlukan izin drive.appdata untuk membaca riwayat lamaran Anda.",
+      "scriptFailed": "Gagal memuat Google Identity Services. Periksa koneksi internet atau pemblokir iklan Anda.",
+      "missingClientId": "NUXT_PUBLIC_GOOGLE_CLIENT_ID belum dikonfigurasi.",
+      "generic": "Terjadi kendala saat masuk dengan Google. Silakan coba beberapa saat lagi.",
+      "sessionExpired": "Sesi login Google Anda telah berakhir. Masuk kembali untuk melanjutkan sinkronisasi—perubahan lokal Anda tetap aman."
+    }
+  },
+  "dashboard": {
+    "metaTitle": "Dashboard — Job Seek Assistant",
+    "nav": {
+      "overview": "Ringkasan",
+      "settings": "Pengaturan"
+    },
+    "header": {
+      "welcome": "Halo, {name}",
+      "subtitle": "Sinkronisasi langsung dengan Google Drive appDataFolder (Schema v1)."
+    },
+    "sync": {
+      "idle": "Siap menyinkronkan",
+      "hydrating": "Memuat cache lokal...",
+      "syncing": "Menyinkronkan dengan Google Drive...",
+      "synced": "Tersinkronisasi",
+      "offline": "Mode Offline (Cache Lokal)",
+      "error": "Sinkronisasi gagal",
+      "lastSynced": "Terakhir sinkron: {time}",
+      "neverSynced": "Belum pernah disinkronkan",
+      "pendingBadge": "{count} file tahun menunggu sinkronisasi"
+    },
+    "offline": {
+      "title": "Anda sedang offline",
+      "description": "Dashboard menampilkan data dari cache lokal IndexedDB. Perubahan akan tersimpan aman dan disinkronkan saat koneksi kembali aktif."
+    },
+    "reauth": {
+      "title": "Sesi Google perlu diperbarui",
+      "description": "Token akses Google telah kedaluwarsa (401). Perubahan lokal Anda tetap aman di cache browser. Silakan masuk ulang untuk melanjutkan sinkronisasi.",
+      "action": "Perbarui Sesi Google"
+    },
+    "summary": {
+      "totalApplications": "Total Lamaran Aktif",
+      "activeYears": "Tahun Tercatat",
+      "driveFiles": "File di appDataFolder",
+      "cacheState": "Status Cache IndexedDB",
+      "cacheReady": "Aktif (Local-First)",
+      "noYears": "Belum ada"
+    },
+    "empty": {
+      "title": "Belum Ada Data Lamaran di Google Drive Anda",
+      "description": "Akun Google Anda belum memiliki file jsa-summary-index.v1.json di appDataFolder. Pasang Extension v{version}+ lalu klik tombol Applied pada loker pertama Anda, atau uji sinkronisasi menggunakan tombol di bawah.",
+      "createSample": "Uji Tulis 1 Data Sampel ke appDataFolder",
+      "creatingSample": "Menyimpan data sampel..."
+    },
+    "inspector": {
+      "title": "AppData Folder JSON Inspector (Verifikasi Phase 1)",
+      "subtitle": "Menampilkan data mentah jsa-summary-index.v1.json & file tahunan yang dibaca dari Google Drive appDataFolder.",
+      "show": "Tampilkan JSON",
+      "hide": "Sembunyikan JSON",
+      "summaryTab": "Summary Index (v1)",
+      "yearsTab": "File Tahunan ({count})",
+      "driveMetaTab": "Metadata Drive ({count})",
+      "noData": "Belum ada konten JSON tersimpan."
+    },
+    "phase2Notice": {
+      "badge": "Phase 1 Complete — Fondasi Auth & Sync Aktif",
+      "title": "Tahap Berikutnya (Phase 2): Heatmap 1 Tahun, KPI, Tabel Riwayat & Detail Analisa AI",
+      "description": "Lapisan autentikasi Google OAuth, DriveAppDataService, cache IndexedDB, dan Conflict Merge Engine sudah aktif. Visualisasi Heatmap, kartu Streak, tabel filter, drawer Analisa AI, input manual, dan video panduan akan dipasang di atas store ini pada Phase 2 (WEB-4 s.d. WEB-6)."
+    },
+    "settings": {
+      "metaTitle": "Pengaturan — Job Seek Assistant Dashboard",
+      "title": "Pengaturan Dashboard",
+      "subtitle": "Kelola akun Google terhubung, status sinkronisasi Drive, bahasa, dan tampilan.",
+      "accountTitle": "Akun Google Terhubung",
+      "syncTitle": "Sinkronisasi Google Drive (appDataFolder)",
+      "syncDesc": "Data lamaran disimpan di ruang privat appDataFolder Google Drive Anda dan di-cache secara lokal di browser.",
+      "preferencesTitle": "Preferensi Tampilan & Bahasa",
+      "languageLabel": "Bahasa Antarmuka",
+      "themeLabel": "Tema Warna",
+      "securityTitle": "Privasi & Akses",
+      "revokeLink": "Kelola Izin Aplikasi di Akun Google",
+      "logoutDesc": "Keluar akan mencabut token sesi aktif dan membersihkan seluruh cache lokal IndexedDB pada browser ini."
+    }
+  }
+}

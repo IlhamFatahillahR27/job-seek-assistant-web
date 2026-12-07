@@ -1,0 +1,457 @@
+{
+  "brand": {
+    "name": "Job Seek Assistant",
+    "shortName": "JSA",
+    "tagline": "AI-Powered Job Application Assistant with Grounded CV Memory, Real-time Web Scraping, Multi-Language Email Generation, and 1-Year Heatmap Dashboard."
+  },
+  "common": {
+    "installEdge": "Install on Microsoft Edge",
+    "openDashboard": "Open Dashboard",
+    "loginGoogle": "Sign in with Google",
+    "signInRegister": "Sign In / Register",
+    "logout": "Sign Out",
+    "syncNow": "Sync Now",
+    "syncing": "Syncing...",
+    "close": "Close",
+    "backHome": "Back to Home",
+    "viewGithub": "View Code on GitHub",
+    "extensionRequired": "Requires Extension v{version}+",
+    "loading": "Loading...",
+    "learnMore": "Learn More",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "theme": {
+    "toggle": "Toggle color theme",
+    "light": "Light Mode",
+    "dark": "Dark Mode"
+  },
+  "nav": {
+    "features": "Features",
+    "howItWorks": "How It Works",
+    "screenshots": "Screenshots",
+    "faq": "FAQ",
+    "edgeStore": "Edge Store",
+    "language": "Language",
+    "menu": "Navigation menu"
+  },
+  "footer": {
+    "description": "A free & open-source ecosystem helping job seekers analyze CV match without AI hallucinations, dispatch tailored Gmail applications, and track progress in their own Google Drive.",
+    "productTitle": "Product",
+    "legalTitle": "Legal & Privacy",
+    "resourcesTitle": "Resources",
+    "links": {
+      "edgeStore": "Microsoft Edge Add-ons",
+      "dashboard": "Web Dashboard",
+      "features": "Key Features",
+      "howItWorks": "How It Works",
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Service",
+      "github": "GitHub Repository",
+      "faq": "FAQ"
+    },
+    "rights": "© {year} Job Seek Assistant. Free & Open Source.",
+    "zeroDbNote": "Zero-External-Database • Your data stays in your Google Drive."
+  },
+  "errors": {
+    "notFoundTitle": "Page Not Found",
+    "notFoundDescription": "Sorry, the page you are looking for does not exist or has been moved.",
+    "genericTitle": "Something Went Wrong",
+    "genericDescription": "Please reload the page or return to the homepage."
+  },
+  "landing": {
+    "meta": {
+      "title": "Job Seek Assistant — AI Job Application Assistant & 1-Year Heatmap Dashboard",
+      "description": "Zero-hallucination AI CV match analysis, multi-language Gmail application generator, and 1-Year Job Application Heatmap Dashboard stored privately in your Google Drive."
+    },
+    "hero": {
+      "badge": "Free • Open Source • Privacy-First",
+      "title": "Apply Smarter,",
+      "titleAccent": "Track Every Opportunity Effortlessly",
+      "subtitle": "Evidence-grounded AI CV analysis, direct Gmail dispatch, and a 1-Year Heatmap—stored privately in your own Google Drive.",
+      "ctaPrimary": "Install on Microsoft Edge",
+      "ctaHowItWorks": "See How It Works",
+      "trustNote": "Zero-External-DB • Extension v{version}+",
+      "highlights": {
+        "groundedTitle": "Zero-Hallucination",
+        "groundedSub": "Direct CV evidence",
+        "gmailTitle": "Direct Gmail Send",
+        "gmailSub": "PDF CV & auto-log",
+        "privacyTitle": "Zero-Database",
+        "privacySub": "Private in Google Drive"
+      },
+      "mockup": {
+        "fanHint": "Hover any card to bring it forward",
+        "tabs": {
+          "analysis": "AI Match",
+          "email": "Gmail Draft",
+          "heatmap": "Heatmap"
+        },
+        "extensionBadge": "Side Panel",
+        "jobTitle": "Senior Frontend Engineer",
+        "company": "Nusantara Tech Corp • Hybrid",
+        "matchLabel": "AI Match",
+        "matchLevel": "High Match",
+        "matchedTitle": "Matched Skills",
+        "matched1": "Vue 3 / Nuxt & TypeScript (SaaS Dashboard)",
+        "matched2": "Performance Optimization (Lighthouse 95+)",
+        "missingTitle": "Key Gap",
+        "missing1": "GraphQL (Preferred) — highlight REST API scale",
+        "appliedButton": "Mark Applied",
+        "appliedDone": "Logged as Applied",
+        "emailTo": "To",
+        "emailSubject": "Application: Senior Frontend Engineer — CV",
+        "emailPreview": "Dear Hiring Team, my production Vue/Nuxt experience aligns closely with your frontend architecture goals...",
+        "emailAutoLog": "Auto-log to Dashboard",
+        "emailSendBtn": "Send via Gmail",
+        "dashboardBadge": "1-Year Heatmap",
+        "streakLabel": "Streak",
+        "streakValue": "12 Days",
+        "totalLabel": "Applied",
+        "totalValue": "48",
+        "interviewLabel": "Interviews",
+        "interviewValue": "6",
+        "syncedText": "Synced to Drive appDataFolder"
+      }
+    },
+    "portals": {
+      "eyebrow": "Multi-Portal Scraper & Vision AI",
+      "label": "Works automatically on your favorite job portals",
+      "badgeCount": "6+ Portals & ATS",
+      "items": {
+        "linkedin": "LinkedIn Jobs",
+        "glints": "Glints",
+        "jobstreet": "Jobstreet / SEEK",
+        "indeed": "Indeed",
+        "instagram": "Instagram Flyers",
+        "careerSites": "Greenhouse, Lever & ATS"
+      },
+      "tags": {
+        "scraper": "DOM Scraper",
+        "vision": "Vision AI",
+        "universal": "Universal ATS"
+      }
+    },
+    "features": {
+      "eyebrow": "Core Features",
+      "title": "One Flow from Discovery to Offer",
+      "subtitle": "Fast browser Side Panel Extension + unified Web Dashboard.",
+      "items": {
+        "aiMatch": {
+          "title": "Zero-Hallucination AI Match",
+          "description": "0–100% CV match score backed by real CV quotes, skill gaps, and interview highlights."
+        },
+        "emailGmail": {
+          "title": "Multi-Tone Email & Gmail",
+          "description": "Draft Formal, Impact, or Concise emails in EN/ID and send directly via Gmail with your PDF CV."
+        },
+        "cvMemory": {
+          "title": "Google Drive CV Memory",
+          "description": "Pick PDF or Google Docs from Drive. Local browser extraction with auto-change sync."
+        },
+        "scraper": {
+          "title": "Multi-Portal & Poster Vision",
+          "description": "One-click job scraping across top boards plus Instagram flyer reading via Vision AI."
+        },
+        "heatmap": {
+          "title": "1-Year Heatmap & Pipeline",
+          "description": "GitHub-style daily momentum, streaks, KPIs, and status tracking from Applied to Offer."
+        },
+        "privacy": {
+          "title": "100% Privacy-First",
+          "description": "Zero external databases. All history lives privately inside your Google Drive appDataFolder."
+        }
+      }
+    },
+    "howItWorks": {
+      "eyebrow": "How It Works",
+      "title": "4 Quick Steps to Start",
+      "subtitle": "From install to interview tracking in minutes.",
+      "steps": {
+        "step1": {
+          "title": "Install & Pick CV",
+          "description": "Install on Edge, sign in with Google, and choose your CV from Drive."
+        },
+        "step2": {
+          "title": "Extract & Analyze",
+          "description": "Open any job listing and run AI Match to inspect score & skill gaps."
+        },
+        "step3": {
+          "title": "Send Gmail / Applied",
+          "description": "Dispatch via Gmail (auto-logged) or click Applied—even without AI."
+        },
+        "step4": {
+          "title": "Track Heatmap",
+          "description": "Open Dashboard to monitor daily streaks, AI snapshots, and interviews."
+        }
+      },
+      "videoNoticeTitle": "Interactive Walkthrough Video — Coming in Phase 2",
+      "videoNoticeBody": "Bilingual setup & usage walkthrough for Extension v{version}+ will appear right here."
+    },
+    "screenshots": {
+      "eyebrow": "Product Showcase",
+      "title": "Clean Design Without Tab Clutter",
+      "subtitle": "Side Panel Extension and Web Dashboard synced in real time.",
+      "zoomHint": "Zoom",
+      "placeholderBadge": "UI Preview • Final HD screenshots on full release",
+      "tabs": {
+        "analysis": {
+          "label": "AI Analysis",
+          "title": "Side Panel — AI Match Analysis",
+          "description": "0–100% match score, CV evidence quotes, skill gaps, and interview pointers in one panel."
+        },
+        "email": {
+          "label": "Email & Gmail",
+          "title": "Side Panel — Multi-Tone Email & Gmail",
+          "description": "Switch tones in EN/ID, attach your Drive PDF CV, and auto-log as Applied on send."
+        },
+        "instagram": {
+          "label": "Instagram Flyers",
+          "title": "Side Panel — Instagram Job Poster (Vision AI)",
+          "description": "Extracts both captions and flyer artwork while detecting recruiter emails automatically."
+        },
+        "dashboard": {
+          "label": "Web Dashboard",
+          "title": "Web Dashboard — 1-Year Heatmap & History",
+          "description": "Track a full year in your local timezone, monitor streaks, and revisit AI breakdowns."
+        }
+      }
+    },
+    "privacy": {
+      "eyebrow": "Security & Transparency",
+      "title": "Your Career Data Stays Yours",
+      "subtitle": "Zero-External-Database — your CV, emails, and history never touch our servers.",
+      "cards": {
+        "appData": {
+          "title": "Google Drive appDataFolder",
+          "description": "Stored as private JSON inside your own Drive, isolated from your personal files."
+        },
+        "byok": {
+          "title": "BYOK Gemini API Key",
+          "description": "Your browser talks directly to Google AI Studio using your own free API key."
+        },
+        "leastPrivilege": {
+          "title": "Non-Sensitive Scopes",
+          "description": "Web requests only basic profile & appDataFolder. CV & Gmail stay in the Extension."
+        },
+        "openSource": {
+          "title": "Open Source on GitHub",
+          "description": "Extension source code is public and fully auditable anytime."
+        }
+      },
+      "ctaPrivacy": "Privacy Policy",
+      "ctaGithub": "Audit on GitHub"
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Frequently Asked Questions",
+      "subtitle": "Quick answers on pricing, privacy, browsers, and syncing.",
+      "items": {
+        "q1": {
+          "question": "Is Job Seek Assistant completely free?",
+          "answer": "Yes, 100% free and open-source with no subscriptions or tracking limits."
+        },
+        "q2": {
+          "question": "Where are my CV and history stored?",
+          "answer": "Zero external servers. CV text runs locally in your browser, while history syncs to your own Google Drive appDataFolder plus local IndexedDB cache."
+        },
+        "q3": {
+          "question": "Do I need a Google Gemini API Key?",
+          "answer": "Only for AI Match & Email drafting in the Extension (free key from Google AI Studio). Dashboard tracking alone needs no API key."
+        },
+        "q4": {
+          "question": "Does it work on Google Chrome?",
+          "answer": "Official store release is on Microsoft Edge Add-ons (v116+). Chrome users can load it unpacked from GitHub; Chrome Web Store is planned in Phase 2."
+        },
+        "q5": {
+          "question": "Can I log applications without AI Analysis?",
+          "answer": "Yes! Click Applied directly in the Extension or add manually in the Dashboard—it still appears on your Heatmap as 'No Analysis'."
+        },
+        "q6": {
+          "question": "How do I revoke Google access?",
+          "answer": "Click Sign Out in the Dashboard (revokes token & clears local cache) or revoke permanently at myaccount.google.com/permissions."
+        }
+      }
+    },
+    "finalCta": {
+      "title": "Ready to Make Your Job Search Measurable?",
+      "subtitle": "Install the Extension on Microsoft Edge today—free forever.",
+      "primary": "Install on Microsoft Edge",
+      "secondary": "Sign In to Dashboard"
+    }
+  },
+  "legal": {
+    "lastUpdated": "Last updated: December 2026",
+    "privacy": {
+      "metaTitle": "Privacy Policy — Job Seek Assistant",
+      "metaDescription": "Official Privacy Policy for Job Seek Assistant Web Dashboard & Browser Extension: Zero-External-Database architecture, Google Drive appDataFolder usage, and user privacy rights.",
+      "title": "Privacy Policy",
+      "intro": "Job Seek Assistant is built around Privacy-First and Zero-External-Database principles. This policy explains transparently how Job Seek Assistant Web App and Browser Extension access, use, store, and protect your Google account data.",
+      "sections": {
+        "overview": {
+          "title": "1. Zero-External-Database Architecture",
+          "body": "We DO NOT operate any external database server to store your CV, application emails, personal notes, or job application history. All operations communicate directly from your browser to official Google APIs under your own Google account."
+        },
+        "scopes": {
+          "title": "2. Google OAuth Scopes Used",
+          "body": "The Web Dashboard follows the Least Privilege principle and ONLY requests these non-sensitive scopes:",
+          "items": {
+            "email": "userinfo.email — Displays the signed-in email address and isolates local browser cache per account.",
+            "profile": "userinfo.profile — Displays your Google display name and avatar in the Dashboard interface.",
+            "appdata": "drive.appdata — Reads and writes application history JSON files (jsa-summary-index.v1.json & jsa-applications-YYYY.v1.json) exclusively inside your Google Drive's hidden app-specific appDataFolder. The app CANNOT view, read, or modify any other personal files in your Google Drive through this scope."
+          },
+          "extensionNote": "Extension Note: Additional scopes such as reading a CV file you explicitly pick (drive.readonly) or creating/sending emails (gmail.compose / gmail.send) are ONLY requested in the Browser Extension upon explicit user action, and are never requested by the Web Dashboard."
+        },
+        "storage": {
+          "title": "3. Data Storage & Local Cache",
+          "body": "Application records are stored in your Google Drive appDataFolder so they stay synced securely between the Extension and Web Dashboard. For fast rendering (<150 ms) and offline viewing, the Web Dashboard keeps a temporary copy in browser IndexedDB, while the OAuth access token is kept only in browser sessionStorage during your active session and is never sent to any third-party server. Signing out revokes the session token and clears all local IndexedDB cache for your account."
+        },
+        "aiKey": {
+          "title": "4. Google Gemini API (BYOK)",
+          "body": "AI Match Analysis and Email Generation in the Extension operate on a Bring Your Own Key (BYOK) model. Job descriptions and CV text are sent directly from your browser to the Google Gemini API using your personal API key under Google AI's privacy policy."
+        },
+        "limitedUse": {
+          "title": "5. Google API Services User Data Policy Compliance",
+          "body": "Job Seek Assistant's use and transfer of information received from Google APIs to any other app adheres strictly to the Google API Services User Data Policy, including the Limited Use requirements. We never sell, rent, or use user data for advertising or AI model training."
+        },
+        "control": {
+          "title": "6. Your Control, Data Deletion & Contact",
+          "body": "You remain in full control of your data. You may delete records anytime inside the Dashboard, clear hidden app data via Google Drive's Manage Apps settings, or revoke OAuth access permanently at myaccount.google.com/permissions. For questions or security reports, please open an issue on our official GitHub repository."
+        }
+      }
+    },
+    "terms": {
+      "metaTitle": "Terms of Service — Job Seek Assistant",
+      "metaDescription": "Terms of Service for using Job Seek Assistant Web App and Browser Extension.",
+      "title": "Terms of Service",
+      "intro": "By accessing or using Job Seek Assistant Web App or Browser Extension, you agree to the following terms of service.",
+      "sections": {
+        "usage": {
+          "title": "1. Free & Open-Source Service",
+          "body": "Job Seek Assistant is provided free of charge as a job-search productivity tool. The Extension source code is open-source and governed by the license published in the official GitHub repository."
+        },
+        "responsibility": {
+          "title": "2. User Responsibilities",
+          "body": "You are solely responsible for the accuracy of your CV content, reviewing all generated emails before sending them via Gmail, managing your personal Google Gemini API key, and complying with the terms of third-party job portals you visit."
+        },
+        "thirdParty": {
+          "title": "3. Third-Party Service Dependencies",
+          "body": "Cloud sync relies on the availability of Google Drive API and Google OAuth. We are not liable for service interruptions, quota limits, or changes introduced by Google or external job boards."
+        },
+        "disclaimer": {
+          "title": "4. Disclaimer of Warranties (As-Is)",
+          "body": "The service is provided on an 'as is' basis without warranties of any kind, express or implied, including employment outcomes or uninterrupted availability. AI match scores are advisory tools."
+        },
+        "changes": {
+          "title": "5. Updates to These Terms",
+          "body": "We may update these terms as new features are released. The latest revision date will always be displayed at the top of this page."
+        }
+      }
+    }
+  },
+  "auth": {
+    "login": {
+      "metaTitle": "Sign In — Job Seek Assistant Dashboard",
+      "title": "Sign In to Your Application Dashboard",
+      "subtitle": "Use the same Google account connected to your Job Seek Assistant Extension so your job applications sync automatically via Google Drive appDataFolder.",
+      "button": "Sign in with Google",
+      "signingIn": "Connecting to Google...",
+      "missingClientIdTitle": "Google OAuth Client ID Not Configured",
+      "missingClientIdBody": "Add NUXT_PUBLIC_GOOGLE_CLIENT_ID to your local .env file (using the same Shared Web Client ID as the Extension) to enable Google Sign-In.",
+      "scopesTitle": "Permissions requested (Non-Sensitive Only):",
+      "scopeProfile": "Basic Google profile & email address (account display)",
+      "scopeAppData": "Google Drive appDataFolder (exclusively Job Seek Assistant JSON files)",
+      "noSensitiveNote": "The Web Dashboard never asks for permission to read your personal Drive files or access Gmail.",
+      "consentPrefix": "By signing in, you agree to our",
+      "and": "and"
+    },
+    "callback": {
+      "title": "Completing Google Sign-In...",
+      "subtitle": "Please wait a moment while we redirect you to your Dashboard.",
+      "errorTitle": "Google Sign-In Failed",
+      "backToLogin": "Back to Sign In"
+    },
+    "errors": {
+      "popupClosed": "The Google sign-in window was closed before completing authentication. Please try again.",
+      "accessDenied": "Google permission was denied. The Dashboard requires drive.appdata access to read your application history.",
+      "scriptFailed": "Failed to load Google Identity Services. Please check your internet connection or ad blocker.",
+      "missingClientId": "NUXT_PUBLIC_GOOGLE_CLIENT_ID is not configured.",
+      "generic": "Unable to sign in with Google right now. Please try again shortly.",
+      "sessionExpired": "Your Google sign-in session expired. Sign in again to resume syncing—your local changes remain safe."
+    }
+  },
+  "dashboard": {
+    "metaTitle": "Dashboard — Job Seek Assistant",
+    "nav": {
+      "overview": "Overview",
+      "settings": "Settings"
+    },
+    "header": {
+      "welcome": "Hi, {name}",
+      "subtitle": "Direct sync with Google Drive appDataFolder (Schema v1)."
+    },
+    "sync": {
+      "idle": "Ready to sync",
+      "hydrating": "Loading local cache...",
+      "syncing": "Syncing with Google Drive...",
+      "synced": "Synced",
+      "offline": "Offline Mode (Local Cache)",
+      "error": "Sync failed",
+      "lastSynced": "Last synced: {time}",
+      "neverSynced": "Not synced yet",
+      "pendingBadge": "{count} year file(s) pending sync"
+    },
+    "offline": {
+      "title": "You are currently offline",
+      "description": "The Dashboard is showing data from local IndexedDB cache. Changes are kept safely and will sync once your connection is restored."
+    },
+    "reauth": {
+      "title": "Google session needs refresh",
+      "description": "Your Google access token has expired (401). Your local changes remain safe in browser cache. Please sign in again to continue syncing.",
+      "action": "Refresh Google Session"
+    },
+    "summary": {
+      "totalApplications": "Active Applications",
+      "activeYears": "Recorded Years",
+      "driveFiles": "Files in appDataFolder",
+      "cacheState": "IndexedDB Cache",
+      "cacheReady": "Active (Local-First)",
+      "noYears": "None yet"
+    },
+    "empty": {
+      "title": "No Application Data in Your Google Drive Yet",
+      "description": "Your Google account does not have jsa-summary-index.v1.json in appDataFolder yet. Install Extension v{version}+ and click Applied on your first job listing, or test syncing with the button below.",
+      "createSample": "Test Write 1 Sample Record to appDataFolder",
+      "creatingSample": "Saving sample record..."
+    },
+    "inspector": {
+      "title": "AppData Folder JSON Inspector (Phase 1 Verification)",
+      "subtitle": "Displays raw jsa-summary-index.v1.json & yearly files loaded from Google Drive appDataFolder.",
+      "show": "Show JSON",
+      "hide": "Hide JSON",
+      "summaryTab": "Summary Index (v1)",
+      "yearsTab": "Year Files ({count})",
+      "driveMetaTab": "Drive Metadata ({count})",
+      "noData": "No JSON content stored yet."
+    },
+    "phase2Notice": {
+      "badge": "Phase 1 Complete — Auth & Sync Foundation Active",
+      "title": "Coming in Phase 2: 1-Year Heatmap, KPIs, History Table & AI Analysis Drawer",
+      "description": "Google OAuth authentication, DriveAppDataService, IndexedDB caching, and the Conflict Merge Engine are now active. The 1-Year Heatmap, Streak cards, filterable table, AI analysis detail drawer, manual entry modal, and guide video slot will plug directly into this store in Phase 2 (WEB-4 to WEB-6)."
+    },
+    "settings": {
+      "metaTitle": "Settings — Job Seek Assistant Dashboard",
+      "title": "Dashboard Settings",
+      "subtitle": "Manage your connected Google account, Drive sync status, language, and appearance.",
+      "accountTitle": "Connected Google Account",
+      "syncTitle": "Google Drive Sync (appDataFolder)",
+      "syncDesc": "Your application records are stored in Google Drive's private appDataFolder and cached locally in this browser.",
+      "preferencesTitle": "Display & Language Preferences",
+      "languageLabel": "Interface Language",
+      "themeLabel": "Color Theme",
+      "securityTitle": "Privacy & Access",
+      "revokeLink": "Manage App Permissions in Google Account",
+      "logoutDesc": "Signing out revokes your active session token and clears all local IndexedDB cache on this browser."
+    }
+  }
+}
