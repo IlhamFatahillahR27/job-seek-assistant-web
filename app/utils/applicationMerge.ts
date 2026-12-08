@@ -150,11 +150,11 @@ export function recomputeSummaryIndex(
       const dateKey = record.appliedDateLocal
       dailyCounts[dateKey] = (dailyCounts[dateKey] ?? 0) + 1
 
-      if (record.status in statusCounts) {
+      if (Object.hasOwn(statusCounts, record.status)) {
         statusCounts[record.status] += 1
       }
 
-      if (record.dedupeKey && !dedupeMap[record.dedupeKey]) {
+      if (record.dedupeKey && !Object.hasOwn(dedupeMap, record.dedupeKey)) {
         dedupeMap[record.dedupeKey] = {
           applicationId: record.id,
           appliedDateLocal: record.appliedDateLocal,

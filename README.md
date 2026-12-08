@@ -49,10 +49,11 @@ This app uses Nuxt **Hybrid Rendering** (`routeRules` in [`nuxt.config.ts`](./nu
 | `/privacy` | `/en/privacy` | **SSG (`prerender: true`)** | Public |
 | `/terms` | `/en/terms` | **SSG (`prerender: true`)** | Public |
 | `/login` | `/en/login` | **CSR (`ssr: false`)** | Public |
-| `/auth/callback` | `/auth/callback` | **CSR (`ssr: false`)** | Public |
+| `/auth/callback` | `/en/auth/callback` | **CSR (`ssr: false`)** | Public |
 | `/dashboard` | `/en/dashboard` | **CSR (`ssr: false`)** | Authenticated |
 | `/dashboard/applications` | `/en/dashboard/applications` | **CSR (`ssr: false`)** | Authenticated |
 | `/dashboard/applications/:id` | `/en/dashboard/applications/:id` | **CSR (`ssr: false`)** | Authenticated |
+| `/dashboard/guide` | `/en/dashboard/guide` | **CSR (`ssr: false`)** | Authenticated |
 | `/dashboard/settings` | `/en/dashboard/settings` | **CSR (`ssr: false`)** | Authenticated |
 
 ### Shared `appDataFolder` Data Contract (`schemaVersion: 1`)
@@ -91,8 +92,9 @@ cp .env.example .env
 | `NUXT_PUBLIC_GOOGLE_CLIENT_ID` | Yes | Shared Google OAuth 2.0 Web Client ID (must match Extension's `VITE_GOOGLE_CLIENT_ID`). |
 | `NUXT_PUBLIC_SITE_URL` | Yes | Public site origin used for SEO canonical URLs, OpenGraph, and sitemap (e.g. `https://jobseekassistant.pages.dev`). |
 | `NUXT_PUBLIC_EXTENSION_VERSION` | No | Minimum/current Extension version badge displayed in UI (default: `1.3.0`). |
-| `NUXT_PUBLIC_EDGE_STORE_URL` | No | Microsoft Edge Add-ons Store listing URL. |
+| `NUXT_PUBLIC_EDGE_STORE_URL` | No | Microsoft Edge Add-ons Store listing URL (include the 32-char Extension ID before go-live). |
 | `NUXT_PUBLIC_GITHUB_REPO_URL` | No | Link to the Browser Extension GitHub repository. |
+| `NUXT_PUBLIC_SUPPORT_EMAIL` | No | Maintainer/support contact email displayed on the Privacy Policy page (required for Google OAuth verification). |
 | `NUXT_PUBLIC_GUIDE_VIDEO_ID_URL` | No | Indonesian tutorial video URL (YouTube watch/embed/youtu.be or direct HTTPS `.mp4`/`.webm`). |
 | `NUXT_PUBLIC_GUIDE_VIDEO_EN_URL` | No | English tutorial video URL (falls back to Indonesian URL if empty). |
 | `NITRO_PRESET` | No | Deployment target preset (default: `cloudflare_pages`; set `vercel` for Vercel fallback). |
@@ -151,13 +153,17 @@ job-seek-assistant-web/
 │   ├── services/                # Google OAuth GIS, Drive appDataFolder API, sync engine, IndexedDB cache
 │   ├── stores/                  # Pinia stores (auth.ts, applications.ts)
 │   └── utils/                   # Heatmap, metrics, filtering, conflict merge, video URL parser
-├── docs/plans/dashboard-integration/
-│   ├── roadmap-dependencies.md  # Cross-project roadmap & sync gates (Extension <-> Web)
-│   └── web-landing-dashboard-spec.md
+├── docs/
+│   ├── audit/                   # Pre-launch security & quality audit reports
+│   ├── plans/dashboard-integration/
+│   │   ├── roadmap-dependencies.md  # Cross-project roadmap & sync gates (Extension <-> Web)
+│   │   └── web-landing-dashboard-spec.md
+│   └── releases/                # Versioned release notes (e.g. v1.1.0.md)
 ├── i18n/locales/                # Bilingual translations (id.json, en.json)
-├── public/                      # Static assets (favicon.svg, og-image.svg, final screenshots)
+├── public/                      # Static assets (favicon.svg, og-image.png, theme-init.js, _headers, WebP screenshots)
 ├── shared/types/                # Shared TypeScript data contract (application.ts)
-├── test/unit/                   # Vitest unit test suites (8 suites, 35 tests)
+├── test/unit/                   # Vitest unit test suites (13 suites, 63 tests)
+├── wrangler.jsonc               # Cloudflare Pages compatibility config (`nodejs_compat`)
 └── nuxt.config.ts
 ```
 
@@ -173,9 +179,9 @@ job-seek-assistant-web/
 ## Deployment
 
 ### Cloudflare Pages (Primary)
-1. Connect this repository to **Cloudflare Pages**.
+1. Connect this repository to **Cloudflare Pages** (repository includes [`wrangler.jsonc`](./wrangler.jsonc) enabling `nodejs_compat`).
 2. Set the build command to `npm run build` and output directory to `dist` (using the default `cloudflare_pages` Nitro preset).
-3. Configure all `NUXT_PUBLIC_*` environment variables in Cloudflare Pages project settings.
+3. Configure all `NUXT_PUBLIC_*` environment variables in Cloudflare Pages project settings (ensure `NUXT_PUBLIC_SITE_URL` uses your production HTTPS domain).
 4. Add the production domain to your shared Google OAuth Client ID's **Authorized JavaScript origins** and **Authorized redirect URIs**.
 
 ### Vercel (Fallback)
@@ -186,5 +192,7 @@ Set `NITRO_PRESET=vercel` in your Vercel project environment variables along wit
 ## Related Links & Documentation
 
 - **Browser Extension Repository:** [IlhamFatahillahR27/job-seek-assistant](https://github.com/IlhamFatahillahR27/job-seek-assistant)
+- **Latest Release Notes (`v1.1.0`):** [`docs/releases/v1.1.0.md`](./docs/releases/v1.1.0.md)
+- **Pre-Launch Audit Report:** [`docs/audit/pre-launch-audit-v1.0.0.md`](./docs/audit/pre-launch-audit-v1.0.0.md)
 - **Web Specification:** [`docs/plans/dashboard-integration/web-landing-dashboard-spec.md`](./docs/plans/dashboard-integration/web-landing-dashboard-spec.md)
 - **Cross-Project Roadmap & Dependencies:** [`docs/plans/dashboard-integration/roadmap-dependencies.md`](./docs/plans/dashboard-integration/roadmap-dependencies.md)

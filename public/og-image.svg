@@ -5,7 +5,7 @@
       <stop offset="50%" stop-color="#1E1B4B" />
       <stop offset="100%" stop-color="#0F172A" />
     </linearGradient>
-    <linearGradient id="badge" x1="0" y1="0" x2="260" y2="44" gradientUnits="userSpaceOnUse">
+    <linearGradient id="badge" x1="0" y1="0" x2="335" y2="44" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#4F46E5" />
       <stop offset="100%" stop-color="#10B981" />
     </linearGradient>
@@ -13,7 +13,7 @@
   <rect width="1200" height="630" fill="url(#bg)" />
   <circle cx="1020" cy="120" r="220" fill="#4F46E5" fill-opacity="0.18" />
   <circle cx="180" cy="540" r="180" fill="#10B981" fill-opacity="0.12" />
-  <rect x="80" y="90" width="290" height="44" rx="22" fill="url(#badge)" fill-opacity="0.22" stroke="#6366F1" stroke-opacity="0.6" />
+  <rect x="80" y="90" width="335" height="44" rx="22" fill="url(#badge)" fill-opacity="0.22" stroke="#6366F1" stroke-opacity="0.6" />
   <text x="108" y="118" fill="#C7D2FE" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="600">Free • Open Source • Privacy-First</text>
   <text x="80" y="235" fill="#FFFFFF" font-family="Inter, system-ui, sans-serif" font-size="64" font-weight="800">Job Seek Assistant</text>
   <text x="80" y="305" fill="#CBD5E1" font-family="Inter, system-ui, sans-serif" font-size="28" font-weight="400">AI Grounded CV Analysis, Direct Gmail Dispatch &amp;</text>

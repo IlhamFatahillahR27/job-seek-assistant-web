@@ -2,6 +2,7 @@
 import {
   ChevronDown,
   Code2,
+  Download,
   ExternalLink,
   Globe,
   LogOut,
@@ -10,6 +11,7 @@ import {
   ShieldCheck,
   Sun,
 } from 'lucide-vue-next'
+import { getLocalDateString } from '~/utils/applicationMerge'
 
 definePageMeta({
   layout: 'dashboard',
@@ -29,8 +31,13 @@ useSeoMeta({
   robots: 'noindex, nofollow',
 })
 
+const MAX_PREVIEW_CHARS = 20_000
+
 const isInspectorOpen = ref(false)
+const showFullJson = ref(false)
 const inspectorTab = ref<'summary' | 'years' | 'driveMeta'>('summary')
+
+const injectedRequestLogout = inject<(() => void) | null>('jsaRequestLogout', null)
 
 const yearFilesPlain = computed(() => {
   const out: Record<number, unknown> = {}
@@ -40,11 +47,71 @@ const yearFilesPlain = computed(() => {
   return out
 })
 
+const activeJsonPayload = computed<string | null>(() => {
+  if (!isInspectorOpen.value) return null
+  if (inspectorTab.value === 'summary') {
+    return applicationsStore.summary ? JSON.stringify(applicationsStore.summary, null, 2) : null
+  }
+  if (inspectorTab.value === 'years') {
+    return Object.keys(yearFilesPlain.value).length ? JSON.stringify(yearFilesPlain.value, null, 2) : null
+  }
+  return applicationsStore.remoteFiles.length ? JSON.stringify(applicationsStore.remoteFiles, null, 2) : null
+})
+
+const isJsonTruncated = computed(() =>
+  Boolean(activeJsonPayload.value && !showFullJson.value && activeJsonPayload.value.length > MAX_PREVIEW_CHARS),
+)
+
+const displayedJson = computed(() => {
+  if (!activeJsonPayload.value) return t('dashboard.inspector.noData')
+  if (isJsonTruncated.value) {
+    return `${activeJsonPayload.value.slice(0, MAX_PREVIEW_CHARS)}\n\n...`
+  }
+  return activeJsonPayload.value
+})
+
+watch(inspectorTab, () => {
+  showFullJson.value = false
+})
+
+const hasBackupData = computed(() =>
+  Boolean(applicationsStore.summary) || Object.keys(applicationsStore.yearEntries).length > 0,
+)
+
+const handleDownloadBackup = () => {
+  if (!import.meta.client || !hasBackupData.value) return
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    schemaVersion: 1,
+    summary: applicationsStore.summary,
+    yearFiles: yearFilesPlain.value,
+  }
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `jsa-backup-${getLocalDateString()}.json`
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(url)
+}
+
 const handleLogout = async () => {
+  if (injectedRequestLogout) {
+    injectedRequestLogout()
+    return
+  }
   await authStore.logout()
   applicationsStore.resetState()
   await router.push(localePath('/'))
 }
+
+onMounted(async () => {
+  if (!applicationsStore.hasHydrated) {
+    await applicationsStore.hydrateAndSync()
+  }
+})
 </script>
 
 <template>
@@ -89,15 +156,27 @@ const handleLogout = async () => {
             {{ t('dashboard.settings.syncDesc') }}
           </p>
         </div>
-        <button
-          type="button"
-          :disabled="applicationsStore.syncStatus === 'syncing'"
-          class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-          @click="applicationsStore.syncNow()"
-        >
-          <RefreshCw class="h-4 w-4" :class="{ 'animate-spin': applicationsStore.syncStatus === 'syncing' }" />
-          <span>{{ applicationsStore.syncStatus === 'syncing' ? t('common.syncing') : t('common.syncNow') }}</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            :disabled="!hasBackupData"
+            class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-gray-950 dark:text-slate-200"
+            @click="handleDownloadBackup"
+          >
+            <Download class="h-4 w-4" />
+            <span>{{ t('dashboard.inspector.downloadBackup') }}</span>
+          </button>
+
+          <button
+            type="button"
+            :disabled="applicationsStore.syncStatus === 'syncing'"
+            class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+            @click="applicationsStore.syncNow()"
+          >
+            <RefreshCw class="h-4 w-4" :class="{ 'animate-spin': applicationsStore.syncStatus === 'syncing' }" />
+            <span>{{ applicationsStore.syncStatus === 'syncing' ? t('common.syncing') : t('common.syncNow') }}</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -198,7 +277,7 @@ const handleLogout = async () => {
       </div>
     </section>
 
-    <!-- Collapsible AppData JSON Inspector (Diagnostics for E2E Verification) -->
+    <!-- Collapsible AppData JSON Inspector (Lazy & Truncated Preview) -->
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-gray-900">
       <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
         <div class="flex items-center gap-3">
@@ -225,53 +304,60 @@ const handleLogout = async () => {
       </div>
 
       <div v-if="isInspectorOpen" class="border-t border-slate-200 p-6 dark:border-slate-800">
-        <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
-          <button
-            type="button"
-            class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
-            :class="inspectorTab === 'summary'
-              ? 'bg-indigo-600 text-white'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'"
-            @click="inspectorTab = 'summary'"
-          >
-            {{ t('dashboard.inspector.summaryTab') }}
-          </button>
-          <button
-            type="button"
-            class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
-            :class="inspectorTab === 'years'
-              ? 'bg-indigo-600 text-white'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'"
-            @click="inspectorTab = 'years'"
-          >
-            {{ t('dashboard.inspector.yearsTab', { count: Object.keys(applicationsStore.yearEntries).length }) }}
-          </button>
-          <button
-            type="button"
-            class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
-            :class="inspectorTab === 'driveMeta'
-              ? 'bg-indigo-600 text-white'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'"
-            @click="inspectorTab = 'driveMeta'"
-          >
-            {{ t('dashboard.inspector.driveMetaTab', { count: applicationsStore.remoteFiles.length }) }}
-          </button>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
+              :class="inspectorTab === 'summary'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'"
+              @click="inspectorTab = 'summary'"
+            >
+              {{ t('dashboard.inspector.summaryTab') }}
+            </button>
+            <button
+              type="button"
+              class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
+              :class="inspectorTab === 'years'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'"
+              @click="inspectorTab = 'years'"
+            >
+              {{ t('dashboard.inspector.yearsTab', { count: Object.keys(applicationsStore.yearEntries).length }) }}
+            </button>
+            <button
+              type="button"
+              class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
+              :class="inspectorTab === 'driveMeta'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'"
+              @click="inspectorTab = 'driveMeta'"
+            >
+              {{ t('dashboard.inspector.driveMetaTab', { count: applicationsStore.remoteFiles.length }) }}
+            </button>
+          </div>
         </div>
 
         <pre
-          v-if="inspectorTab === 'summary'"
-          class="mt-4 max-h-96 overflow-auto rounded-xl bg-slate-950 p-4 text-xs leading-relaxed text-emerald-300"
-        >{{ applicationsStore.summary ? JSON.stringify(applicationsStore.summary, null, 2) : t('dashboard.inspector.noData') }}</pre>
+          class="mt-4 max-h-96 overflow-auto rounded-xl bg-slate-950 p-4 text-xs leading-relaxed"
+          :class="inspectorTab === 'summary'
+            ? 'text-emerald-300'
+            : inspectorTab === 'years'
+              ? 'text-indigo-200'
+              : 'text-sky-200'"
+        >{{ displayedJson }}</pre>
 
-        <pre
-          v-else-if="inspectorTab === 'years'"
-          class="mt-4 max-h-96 overflow-auto rounded-xl bg-slate-950 p-4 text-xs leading-relaxed text-indigo-200"
-        >{{ Object.keys(yearFilesPlain).length ? JSON.stringify(yearFilesPlain, null, 2) : t('dashboard.inspector.noData') }}</pre>
-
-        <pre
-          v-else
-          class="mt-4 max-h-96 overflow-auto rounded-xl bg-slate-950 p-4 text-xs leading-relaxed text-sky-200"
-        >{{ applicationsStore.remoteFiles.length ? JSON.stringify(applicationsStore.remoteFiles, null, 2) : t('dashboard.inspector.noData') }}</pre>
+        <div v-if="isJsonTruncated" class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <span>{{ t('dashboard.inspector.truncatedNotice') }}</span>
+          <button
+            type="button"
+            class="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+            @click="showFullJson = true"
+          >
+            {{ t('dashboard.inspector.showFull') }}
+          </button>
+        </div>
       </div>
     </section>
   </div>

@@ -334,13 +334,10 @@ const selectCard = (id: FanCardId) => {
 
             <!-- Card 3 (Front-Right Arc): AI Match Analysis -->
             <div
-              tabindex="0"
-              role="button"
-              :aria-label="t('landing.hero.mockup.tabs.analysis')"
-              class="absolute inset-x-0 top-6 origin-bottom-left cursor-pointer rounded-2xl border border-indigo-200/90 bg-white/95 p-4 transition-all duration-300 ease-out focus:outline-none dark:border-indigo-900/70 dark:bg-gray-900/95 sm:p-5"
+              class="absolute inset-x-0 top-6 origin-bottom-left cursor-pointer rounded-2xl border border-indigo-200/90 bg-white/95 p-4 transition-all duration-300 ease-out dark:border-indigo-900/70 dark:bg-gray-900/95 sm:p-5"
               :class="cardTransformClass('analysis')"
               @mouseenter="selectCard('analysis')"
-              @focus="selectCard('analysis')"
+              @focusin="selectCard('analysis')"
               @click="selectCard('analysis')"
             >
               <div class="flex items-center justify-between gap-3">

@@ -21,6 +21,8 @@ import {
   Sun,
 } from 'lucide-vue-next'
 
+import { sanitizeRedirectPath } from '~/utils/authRedirect'
+
 definePageMeta({
   layout: false,
 })
@@ -43,11 +45,8 @@ const isScopesOpen = ref(false)
 const otherLocale = computed(() => (locale.value === 'id' ? 'en' : 'id'))
 
 const redirectTarget = computed(() => {
-  const raw = typeof route.query.redirect === 'string' ? route.query.redirect : ''
-  if (raw.startsWith('/') && !raw.startsWith('//')) {
-    return raw
-  }
-  return localePath('/dashboard')
+  const origin = import.meta.client ? window.location.origin : 'https://app.local'
+  return sanitizeRedirectPath(route.query.redirect, localePath('/dashboard'), origin)
 })
 
 const errorText = computed(() => {
@@ -393,7 +392,7 @@ const handleGoogleSignIn = async () => {
 
                 <!-- Mobile Header Stat -->
                 <div class="rounded-lg bg-indigo-600 p-1.5 text-white">
-                  <p class="text-[6px] opacity-80">Bulan Ini</p>
+                  <p class="text-[6px] opacity-80">{{ t('dashboard.kpi.reset.thisMonth') }}</p>
                   <div class="flex items-baseline justify-between">
                     <span class="text-xs font-extrabold">14</span>
                     <span class="text-[7px] font-bold text-emerald-300">+4</span>

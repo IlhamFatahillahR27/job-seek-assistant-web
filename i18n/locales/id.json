@@ -136,6 +136,10 @@
       "eyebrow": "Fitur Unggulan",
       "title": "Satu Alur dari Riset Loker hingga Offer",
       "subtitle": "Extension ringan di panel samping + Web Dashboard untuk memantau konsistensi.",
+      "badges": {
+        "score": "Skor",
+        "cvGrounded": "Berbasis Bukti CV"
+      },
       "items": {
         "aiMatch": {
           "title": "AI Match Anti-Halusinasi",
@@ -261,6 +265,11 @@
       "eyebrow": "Keamanan & Transparansi",
       "title": "Data Karir Sepenuhnya Milik Anda",
       "subtitle": "Zero-External-Database — CV, email, dan riwayat tidak pernah melewati server kami.",
+      "flow": {
+        "browser": "Browser Anda",
+        "direct": "Langsung",
+        "drive": "Drive Anda"
+      },
       "cards": {
         "appData": {
           "title": "Google Drive appDataFolder",
@@ -352,11 +361,12 @@
         },
         "limitedUse": {
           "title": "5. Kepatuhan Google API Services User Data Policy",
-          "body": "Penggunaan dan pemindahan informasi yang diterima Job Seek Assistant dari Google API ke aplikasi lain sepenuhnya mematuhi Google API Services User Data Policy, termasuk persyaratan Limited Use. Kami tidak pernah menjual, menyewakan, atau menggunakan data pengguna untuk iklan maupun pelatihan model AI."
+          "body": "Penggunaan dan pemindahan informasi yang diterima Job Seek Assistant dari Google API ke aplikasi lain sepenuhnya mematuhi Google API Services User Data Policy, termasuk persyaratan Limited Use. Kami tidak pernah menjual, menyewakan, atau menggunakan data pengguna untuk iklan maupun pelatihan model AI.",
+          "policyLinkLabel": "Baca Google API Services User Data Policy"
         },
         "control": {
           "title": "6. Hak Kontrol, Penghapusan Data & Kontak",
-          "body": "Anda memegang kendali penuh atas data Anda. Anda dapat menghapus catatan lamaran kapan saja melalui Dashboard, menghapus data tersembunyi aplikasi melalui pengaturan Kelola Aplikasi di Google Drive, atau mencabut akses OAuth kapan saja melalui myaccount.google.com/permissions. Untuk pertanyaan atau laporan keamanan, silakan buka issue di repositori GitHub resmi kami."
+          "body": "Anda memegang kendali penuh atas data Anda. Anda dapat menghapus catatan lamaran kapan saja melalui Dashboard, menghapus data tersembunyi aplikasi melalui pengaturan Kelola Aplikasi di Google Drive, atau mencabut akses OAuth kapan saja melalui myaccount.google.com/permissions. Untuk pertanyaan privasi, permintaan dukungan, atau laporan keamanan, silakan hubungi pengelola melalui alamat email di bawah ini atau buka issue di repositori GitHub resmi kami."
         }
       }
     },
@@ -504,8 +514,23 @@
     },
     "reauth": {
       "title": "Sesi Google perlu diperbarui",
-      "description": "Token akses Google telah kedaluwarsa (401). Perubahan lokal Anda tetap aman di cache browser. Silakan masuk ulang untuk melanjutkan sinkronisasi.",
+      "description": "Token akses Google telah kedaluwarsa atau izin Drive belum diberikan. Perubahan lokal Anda tetap aman di cache browser. Silakan masuk ulang untuk melanjutkan sinkronisasi.",
       "action": "Perbarui Sesi Google"
+    },
+    "errors": {
+      "syncTitle": "Sinkronisasi Google Drive terkendala",
+      "retry": "Coba Lagi",
+      "quotaExceeded": "Kuota penyimpanan Google Drive Anda penuh. Kosongkan sebagian ruang di Google Drive lalu coba sinkronisasi kembali."
+    },
+    "notices": {
+      "savedLocallyPendingSync": "Perubahan tersimpan aman di cache lokal browser dan akan disinkronkan ke Google Drive saat koneksi serta sesi Google pulih.",
+      "localStorageUnavailable": "Penyimpanan lokal browser (IndexedDB) tidak tersedia atau penuh. Pastikan mode privat tidak membatasi penyimpanan agar data offline tetap aman."
+    },
+    "logoutConfirm": {
+      "title": "Masih ada perubahan lokal belum tersinkron",
+      "description": "Terdapat {count} file tahun yang belum tersinkronisasi ke Google Drive. Jika Anda keluar sekarang, cache lokal browser akan dihapus. Sebaiknya sinkronkan terlebih dahulu.",
+      "syncFirst": "Sinkronkan Dulu",
+      "forceLogout": "Tetap Keluar"
     },
     "kpi": {
       "timeframes": {
@@ -663,6 +688,7 @@
       "notesTitle": "Catatan Pribadi",
       "notesSaving": "Menyimpan...",
       "notesSaved": "Tersimpan",
+      "notesSaveFailed": "Gagal menyimpan",
       "notesPlaceholder": "Catat jadwal interview, nama HR, ekspektasi gaji, link meeting, atau refleksi Anda..."
     },
     "form": {
@@ -671,6 +697,7 @@
       "editTitle": "Edit Informasi Lamaran",
       "editSubtitle": "Perbarui detail lowongan, tanggal melamar, status, atau catatan pribadi.",
       "requiredError": "Nama posisi, nama perusahaan, dan tanggal melamar wajib diisi.",
+      "invalidDateError": "Tanggal melamar tidak valid (gunakan rentang tahun {minYear} hingga {maxYear}).",
       "invalidUrlError": "Format URL lowongan tidak valid (gunakan awalan https:// atau http://).",
       "duplicateWarning": "Lowongan serupa sudah tercatat pada {date} dengan status {status}. Anda tetap bisa menyimpannya bila memang melamar ulang.",
       "titleLabel": "Nama Posisi",
@@ -706,7 +733,10 @@
       "summaryTab": "Summary Index (v1)",
       "yearsTab": "File Tahunan ({count})",
       "driveMetaTab": "Metadata Drive ({count})",
-      "noData": "Belum ada konten JSON tersimpan."
+      "noData": "Belum ada konten JSON tersimpan.",
+      "downloadBackup": "Unduh Backup JSON",
+      "truncatedNotice": "Pratinjau JSON dipotong agar halaman tetap ringan.",
+      "showFull": "Tampilkan seluruh JSON"
     },
     "settings": {
       "metaTitle": "Pengaturan — Job Seek Assistant Dashboard",
@@ -734,8 +764,8 @@
       "playButton": "Putar video panduan Extension",
       "clickToPlay": "Klik untuk memutar video panduan",
       "durationBadge": "Durasi ~3 menit",
-      "fallbackBadge": "Panduan Interaktif • Video Final Segera Tayang",
-      "fallbackNote": "Klik setiap langkah di sebelah kanan untuk meninjau alur setup. Video tutorial penuh akan otomatis tampil di sini setelah URL YouTube ditambahkan.",
+      "fallbackBadge": "Panduan Interaktif • Video Tutorial Segera Hadir",
+      "fallbackNote": "Klik setiap langkah di sebelah kanan untuk meninjau alur lengkap pemasangan hingga sinkronisasi Dashboard.",
       "fallbackLocaleNote": "Video saat ini tersedia dalam satu bahasa dengan dukungan subtitle (CC).",
       "chaptersTitle": "Chapter & Langkah Cepat",
       "privacyNote": "Mode hemat bandwidth: video dimuat hanya saat tombol putar diklik (youtube-nocookie)."

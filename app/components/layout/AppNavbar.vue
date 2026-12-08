@@ -192,13 +192,24 @@ const closeMobileMenu = () => {
           <ExternalLink class="h-4 w-4" />
         </a>
         <div class="mt-2 border-t border-slate-200 pt-3 dark:border-slate-800">
-          <NuxtLink
-            :to="authStore.isAuthenticated ? localePath('/dashboard') : localePath('/login')"
-            class="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
-            @click="closeMobileMenu"
-          >
-            <span>{{ authStore.isAuthenticated ? t('common.openDashboard') : t('common.signInRegister') }}</span>
-          </NuxtLink>
+          <ClientOnly>
+            <NuxtLink
+              :to="authStore.isAuthenticated ? localePath('/dashboard') : localePath('/login')"
+              class="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+              @click="closeMobileMenu"
+            >
+              <span>{{ authStore.isAuthenticated ? t('common.openDashboard') : t('common.signInRegister') }}</span>
+            </NuxtLink>
+            <template #fallback>
+              <NuxtLink
+                :to="localePath('/login')"
+                class="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+                @click="closeMobileMenu"
+              >
+                <span>{{ t('common.signInRegister') }}</span>
+              </NuxtLink>
+            </template>
+          </ClientOnly>
         </div>
       </nav>
     </div>

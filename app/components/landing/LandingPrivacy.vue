@@ -72,17 +72,17 @@ const cards = computed(() => [
             <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-300">
               <Laptop class="h-5 w-5" />
             </span>
-            <span class="font-semibold text-white">Your Browser</span>
+            <span class="font-semibold text-white">{{ t('landing.privacy.flow.browser') }}</span>
           </div>
           <div class="flex flex-col items-center gap-1 text-emerald-400">
             <ArrowLeftRight class="h-4 w-4" />
-            <span class="text-[10px] font-bold uppercase tracking-wider">Direct</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider">{{ t('landing.privacy.flow.direct') }}</span>
           </div>
           <div class="flex flex-1 flex-col items-center gap-1.5">
             <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300">
               <HardDrive class="h-5 w-5" />
             </span>
-            <span class="font-semibold text-white">Your Drive</span>
+            <span class="font-semibold text-white">{{ t('landing.privacy.flow.drive') }}</span>
           </div>
         </div>
 

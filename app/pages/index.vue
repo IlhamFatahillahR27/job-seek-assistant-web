@@ -7,7 +7,10 @@ useSeoMeta({
   ogTitle: () => t('landing.meta.title'),
   description: () => t('landing.meta.description'),
   ogDescription: () => t('landing.meta.description'),
-  ogImage: () => `${config.public.siteUrl}/og-image.svg`,
+  ogImage: () => `${config.public.siteUrl}/og-image.png`,
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogImageType: 'image/png',
   ogType: 'website',
   twitterCard: 'summary_large_image',
 })

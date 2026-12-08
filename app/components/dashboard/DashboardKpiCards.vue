@@ -12,7 +12,6 @@ import {
   TrendingUp,
 } from 'lucide-vue-next'
 import type { JobApplicationRecord } from '../../../shared/types/application'
-import { getLocalDateString } from '~/utils/applicationMerge'
 import {
   calculateDashboardKpis,
   formatKpiPeriodLabel,
@@ -38,7 +37,52 @@ const emit = defineEmits<{
 
 const { t, locale } = useI18n()
 
-const todayLocal = computed(() => getLocalDateString())
+const todayLocal = useTodayLocal()
+
+const currentYearNum = computed(() => Number.parseInt(todayLocal.value.slice(0, 4), 10))
+const currentMonthNum = computed(() => Number.parseInt(todayLocal.value.slice(5, 7), 10))
+
+const selectedMonthParts = computed(() => {
+  const match = /^(\d{4})-(\d{2})$/.exec(props.periodValue)
+  if (match && match[1] && match[2]) {
+    return {
+      year: Number.parseInt(match[1], 10),
+      month: Number.parseInt(match[2], 10),
+    }
+  }
+  return {
+    year: currentYearNum.value,
+    month: currentMonthNum.value,
+  }
+})
+
+const monthOptions = computed(() => {
+  const localeTag = locale.value === 'id' ? 'id-ID' : 'en-US'
+  const maxMonth = selectedMonthParts.value.year >= currentYearNum.value ? currentMonthNum.value : 12
+  return Array.from({ length: 12 }, (_, idx) => {
+    const monthNum = idx + 1
+    const label = new Intl.DateTimeFormat(localeTag, { month: 'short' }).format(new Date(2026, idx, 1))
+    return {
+      value: String(monthNum).padStart(2, '0'),
+      label,
+      disabled: monthNum > maxMonth,
+    }
+  })
+})
+
+const handleMonthSelect = (event: Event) => {
+  const nextMonth = (event.target as HTMLSelectElement).value
+  const year = selectedMonthParts.value.year
+  emit('update:periodValue', `${year}-${nextMonth}`)
+}
+
+const handleMonthYearSelect = (event: Event) => {
+  const nextYear = Number.parseInt((event.target as HTMLSelectElement).value, 10)
+  if (Number.isNaN(nextYear)) return
+  const maxMonth = nextYear >= currentYearNum.value ? currentMonthNum.value : 12
+  const clampedMonth = Math.min(selectedMonthParts.value.month, maxMonth)
+  emit('update:periodValue', `${nextYear}-${String(clampedMonth).padStart(2, '0')}`)
+}
 
 const activeFilter = computed<KpiPeriodFilter>(() => ({
   timeframe: props.timeframe,
@@ -170,15 +214,33 @@ const handlePickerChange = (event: Event) => {
               @change="handlePickerChange"
             >
 
-            <input
-              v-else-if="timeframe === 'monthly'"
-              type="month"
-              :value="periodValue"
-              :max="todayLocal.slice(0, 7)"
-              :aria-label="t('dashboard.kpi.selectMonth')"
-              class="cursor-pointer bg-transparent text-xs font-semibold text-slate-800 focus:outline-none dark:text-slate-100"
-              @change="handlePickerChange"
-            >
+            <div v-else-if="timeframe === 'monthly'" class="flex items-center gap-1">
+              <select
+                :value="String(selectedMonthParts.month).padStart(2, '0')"
+                :aria-label="t('dashboard.kpi.selectMonth')"
+                class="cursor-pointer bg-transparent text-xs font-semibold text-slate-800 focus:outline-none dark:bg-gray-900 dark:text-slate-100"
+                @change="handleMonthSelect"
+              >
+                <option
+                  v-for="m in monthOptions"
+                  :key="m.value"
+                  :value="m.value"
+                  :disabled="m.disabled"
+                >
+                  {{ m.label }}
+                </option>
+              </select>
+              <select
+                :value="String(selectedMonthParts.year)"
+                :aria-label="t('dashboard.kpi.selectYear')"
+                class="cursor-pointer bg-transparent pr-1 text-xs font-semibold text-slate-800 focus:outline-none dark:bg-gray-900 dark:text-slate-100"
+                @change="handleMonthYearSelect"
+              >
+                <option v-for="y in yearOptions" :key="y" :value="String(y)">
+                  {{ y }}
+                </option>
+              </select>
+            </div>
 
             <select
               v-else

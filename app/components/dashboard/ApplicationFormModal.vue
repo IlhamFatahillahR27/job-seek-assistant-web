@@ -11,7 +11,7 @@ import type { ManualApplicationInput } from '~/stores/applications'
 import { inferPlatformFromUrl, sanitizeExternalUrl } from '~/utils/applicationFilter'
 import { getLocalDateString, normalizeDedupeKey } from '~/utils/applicationMerge'
 import { ALL_JOB_PLATFORMS, ALL_WORKPLACE_TYPES } from '~/utils/applicationPresentation'
-import { formatLocalDate } from '~/utils/heatmap'
+import { formatLocalDate, parseLocalDate } from '~/utils/heatmap'
 
 const props = defineProps<{
   open: boolean
@@ -26,6 +26,15 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
+
+const modalDialogRef = ref<HTMLElement | null>(null)
+const isModalOpen = computed(() => props.open)
+useDialogA11y(isModalOpen, modalDialogRef)
+
+const minAllowedYear = 2000
+const maxAllowedYear = computed(() => new Date().getFullYear() + 1)
+const minDateAttr = `${minAllowedYear}-01-01`
+const maxDateAttr = computed(() => `${maxAllowedYear.value}-12-31`)
 
 const form = reactive<ManualApplicationInput>({
   title: '',
@@ -113,8 +122,21 @@ const duplicateHit = computed(() => {
 const handleSubmit = () => {
   validationError.value = null
 
-  if (!form.title.trim() || !form.company.trim() || !form.appliedDateLocal.trim()) {
+  const title = form.title.trim()
+  const company = form.company.trim()
+  const dateLocal = form.appliedDateLocal.trim()
+
+  if (!title || !company || !dateLocal) {
     validationError.value = t('dashboard.form.requiredError')
+    return
+  }
+
+  const parsedDate = parseLocalDate(dateLocal)
+  if (!parsedDate || parsedDate.getFullYear() < minAllowedYear || parsedDate.getFullYear() > maxAllowedYear.value) {
+    validationError.value = t('dashboard.form.invalidDateError', {
+      minYear: minAllowedYear,
+      maxYear: maxAllowedYear.value,
+    })
     return
   }
 
@@ -124,16 +146,16 @@ const handleSubmit = () => {
   }
 
   emit('submit', {
-    title: form.title.trim(),
-    company: form.company.trim(),
-    appliedDateLocal: form.appliedDateLocal,
-    url: form.url?.trim() || undefined,
+    title: title.slice(0, 150),
+    company: company.slice(0, 120),
+    appliedDateLocal: dateLocal,
+    url: form.url?.trim().slice(0, 500) || undefined,
     platform: form.platform,
-    location: form.location?.trim() || undefined,
+    location: form.location?.trim().slice(0, 120) || undefined,
     workplaceType: form.workplaceType,
     status: form.status,
-    recruiterEmail: form.recruiterEmail?.trim() || undefined,
-    notes: form.notes?.trim() || undefined,
+    recruiterEmail: form.recruiterEmail?.trim().slice(0, 150) || undefined,
+    notes: form.notes?.trim().slice(0, 5000) || undefined,
   })
 }
 
@@ -164,13 +186,17 @@ onBeforeUnmount(() => {
     >
       <div
         v-if="open"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+        class="fixed inset-0 z-60 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
         role="dialog"
         aria-modal="true"
         :aria-label="isEditMode ? t('dashboard.form.editTitle') : t('dashboard.form.createTitle')"
         @click.self="emit('close')"
       >
-        <div class="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-gray-900">
+        <div
+          ref="modalDialogRef"
+          tabindex="-1"
+          class="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl focus:outline-none dark:border-slate-800 dark:bg-gray-900"
+        >
           <!-- Modal Header -->
           <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
             <div>
@@ -227,6 +253,7 @@ onBeforeUnmount(() => {
                   id="jsa-job-title"
                   v-model="form.title"
                   type="text"
+                  maxlength="150"
                   required
                   :placeholder="t('dashboard.form.titlePlaceholder')"
                   class="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-gray-950 dark:text-slate-100"
@@ -241,6 +268,7 @@ onBeforeUnmount(() => {
                   id="jsa-job-company"
                   v-model="form.company"
                   type="text"
+                  maxlength="120"
                   required
                   :placeholder="t('dashboard.form.companyPlaceholder')"
                   class="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-gray-950 dark:text-slate-100"
@@ -255,6 +283,8 @@ onBeforeUnmount(() => {
                   id="jsa-applied-date"
                   v-model="form.appliedDateLocal"
                   type="date"
+                  :min="minDateAttr"
+                  :max="maxDateAttr"
                   required
                   class="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-gray-950 dark:text-slate-100"
                 >
@@ -269,6 +299,7 @@ onBeforeUnmount(() => {
                   id="jsa-job-url"
                   v-model="form.url"
                   type="url"
+                  maxlength="500"
                   :placeholder="t('dashboard.form.urlPlaceholder')"
                   class="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-gray-950 dark:text-slate-100"
                 >
@@ -313,6 +344,7 @@ onBeforeUnmount(() => {
                   id="jsa-job-location"
                   v-model="form.location"
                   type="text"
+                  maxlength="120"
                   :placeholder="t('dashboard.form.locationPlaceholder')"
                   class="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-gray-950 dark:text-slate-100"
                 >
@@ -341,6 +373,7 @@ onBeforeUnmount(() => {
                   id="jsa-recruiter-email"
                   v-model="form.recruiterEmail"
                   type="email"
+                  maxlength="150"
                   :placeholder="t('dashboard.form.recruiterEmailPlaceholder')"
                   class="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-gray-950 dark:text-slate-100"
                 >
@@ -354,6 +387,7 @@ onBeforeUnmount(() => {
                   id="jsa-job-notes"
                   v-model="form.notes"
                   rows="3"
+                  maxlength="5000"
                   :placeholder="t('dashboard.form.notesPlaceholder')"
                   class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-gray-950 dark:text-slate-100"
                 />

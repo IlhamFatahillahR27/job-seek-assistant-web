@@ -29,6 +29,19 @@ const activeSteps = ref<TourStepDefinition[]>([])
 const currentIndex = ref(0)
 const targetRect = ref<{ top: number; left: number; width: number; height: number } | null>(null)
 const viewport = ref({ width: 1280, height: 800 })
+const popoverRef = ref<HTMLElement | null>(null)
+const isTourActive = computed(() => Boolean(props.open && currentStep.value))
+
+useDialogA11y(isTourActive, popoverRef, { lockScroll: false })
+
+const measureTimers = new Set<ReturnType<typeof setTimeout>>()
+
+const clearMeasureTimers = () => {
+  for (const timer of measureTimers) {
+    clearTimeout(timer)
+  }
+  measureTimers.clear()
+}
 
 const PADDING = 8
 
@@ -80,9 +93,15 @@ const scrollToCurrentTarget = async () => {
   }
 
   el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' })
+  clearMeasureTimers()
   measureTarget()
-  setTimeout(measureTarget, 180)
-  setTimeout(measureTarget, 420)
+  for (const delay of [180, 420]) {
+    const id = setTimeout(() => {
+      measureTimers.delete(id)
+      measureTarget()
+    }, delay)
+    measureTimers.add(id)
+  }
 }
 
 const startTour = async () => {
@@ -168,6 +187,7 @@ watch(() => props.open, (isOpen) => {
     startTour()
   }
   else {
+    clearMeasureTimers()
     targetRect.value = null
   }
 })
@@ -214,13 +234,14 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', handleKeydown)
   window.removeEventListener('resize', scheduleMeasure)
   window.removeEventListener('scroll', scheduleMeasure, true)
+  clearMeasureTimers()
   if (rafId !== null) cancelAnimationFrame(rafId)
 })
 </script>
 
 <template>
   <Teleport to="body">
-    <div v-if="open && currentStep" class="fixed inset-0 z-60" role="dialog" aria-modal="true" :aria-label="t(currentStep.titleKey)">
+    <div v-if="open && currentStep" class="fixed inset-0 z-70" role="dialog" aria-modal="true" :aria-label="t(currentStep.titleKey)">
       <!-- Backdrop Click Catcher (when targetRect is absent, renders translucent veil; when present, spotlight box-shadow provides the veil) -->
       <div
         class="fixed inset-0"
@@ -232,13 +253,15 @@ onBeforeUnmount(() => {
       <div
         v-if="targetRect"
         aria-hidden="true"
-        class="pointer-events-none fixed z-60 rounded-2xl ring-2 ring-indigo-500 ring-offset-2 ring-offset-transparent transition-all duration-300 ease-out dark:ring-indigo-400"
+        class="pointer-events-none fixed z-70 rounded-2xl ring-2 ring-indigo-500 ring-offset-2 ring-offset-transparent transition-all duration-300 ease-out dark:ring-indigo-400"
         :style="spotlightStyle"
       />
 
       <!-- Floating Intro Popover Card -->
       <div
-        class="fixed z-70 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl transition-all duration-300 ease-out dark:border-slate-700 dark:bg-gray-900"
+        ref="popoverRef"
+        tabindex="-1"
+        class="fixed z-80 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl transition-all duration-300 ease-out focus:outline-none dark:border-slate-700 dark:bg-gray-900"
         :style="popoverStyle"
       >
         <!-- Header: Step Counter + Close -->

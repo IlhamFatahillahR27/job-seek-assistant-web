@@ -120,4 +120,81 @@ describe('DriveAppDataService', () => {
     await expect(service.listAppDataFiles('tok')).rejects.toBeInstanceOf(DriveApiError)
     expect(fetchMock).toHaveBeenCalledTimes(3)
   })
+
+  it('follows nextPageToken pagination when listing appDataFolder files', async () => {
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse({
+        files: [{ id: 'f1', name: 'jsa-applications-2025.v1.json', modifiedTime: '2025-12-01T00:00:00Z' }],
+        nextPageToken: 'page-2-token',
+      }))
+      .mockResolvedValueOnce(jsonResponse({
+        files: [{ id: 'f2', name: 'jsa-applications-2026.v1.json', modifiedTime: '2026-12-01T00:00:00Z' }],
+      }))
+
+    const service = new DriveAppDataService({ fetchImpl: fetchMock, baseDelayMs: 1 })
+    const files = await service.listAppDataFiles('tok')
+
+    expect(files.map(f => f.id)).toEqual(['f1', 'f2'])
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(String(fetchMock.mock.calls[1]![0])).toContain('pageToken=page-2-token')
+  })
+
+  it('distinguishes 403 rateLimitExceeded (retryable) vs storageQuotaExceeded vs insufficientPermissions', async () => {
+    const rateLimitBody = JSON.stringify({
+      error: { errors: [{ reason: 'userRateLimitExceeded', message: 'Rate limit' }] },
+    })
+    const quotaBody = JSON.stringify({
+      error: { errors: [{ reason: 'storageQuotaExceeded', message: 'Quota full' }] },
+    })
+    const permBody = JSON.stringify({
+      error: { errors: [{ reason: 'insufficientPermissions', message: 'No permission' }] },
+    })
+
+    // 1. Rate limit 403 retries and succeeds
+    const retryMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(rateLimitBody, { status: 403 }))
+      .mockResolvedValueOnce(jsonResponse({ files: [] }))
+    const retrySvc = new DriveAppDataService({ fetchImpl: retryMock, maxRetries: 2, baseDelayMs: 1 })
+    await expect(retrySvc.listAppDataFiles('tok')).resolves.toEqual([])
+    expect(retryMock).toHaveBeenCalledTimes(2)
+
+    // 2. Storage quota 403 fails immediately with isQuotaExceeded=true, isAuthError=false
+    const quotaMock = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(quotaBody, { status: 403 }))
+    const quotaSvc = new DriveAppDataService({ fetchImpl: quotaMock, maxRetries: 2, baseDelayMs: 1 })
+    await expect(quotaSvc.listAppDataFiles('tok')).rejects.toMatchObject({
+      status: 403,
+      reason: 'storageQuotaExceeded',
+      isQuotaExceeded: true,
+      isAuthError: false,
+    })
+    expect(quotaMock).toHaveBeenCalledTimes(1)
+
+    // 3. Insufficient permissions 403 fails immediately with isAuthError=true
+    const permMock = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(permBody, { status: 403 }))
+    const permSvc = new DriveAppDataService({ fetchImpl: permMock, maxRetries: 2, baseDelayMs: 1 })
+    await expect(permSvc.listAppDataFiles('tok')).rejects.toMatchObject({
+      status: 403,
+      reason: 'insufficientPermissions',
+      isAuthError: true,
+      isQuotaExceeded: false,
+    })
+    expect(permMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('aborts hanging requests when timeoutMs expires', async () => {
+    const fetchMock = vi.fn<typeof fetch>((_input, init) => new Promise((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => {
+        reject(init.signal?.reason ?? new Error('aborted'))
+      })
+    }))
+
+    const service = new DriveAppDataService({
+      fetchImpl: fetchMock,
+      maxRetries: 0,
+      baseDelayMs: 1,
+      timeoutMs: 30,
+    })
+
+    await expect(service.listAppDataFiles('tok')).rejects.toThrow(/timed out/i)
+  })
 })

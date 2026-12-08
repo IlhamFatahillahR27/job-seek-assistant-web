@@ -136,6 +136,8 @@ describe('applicationFilter utilities', () => {
     expect(inferPlatformFromUrl('https://id.jobstreet.com/id/job/999')).toBe('jobstreet')
     expect(inferPlatformFromUrl('https://www.instagram.com/p/xyz')).toBe('instagram')
     expect(inferPlatformFromUrl('https://boards.greenhouse.io/acme/jobs/1')).toBe('custom')
+    expect(inferPlatformFromUrl('https://evil-linkedin.com/jobs/1')).toBeNull()
+    expect(inferPlatformFromUrl('https://notglints.com/jobs/1')).toBeNull()
 
     expect(sanitizeExternalUrl('javascript:alert(1)')).toBeNull()
     expect(sanitizeExternalUrl('data:text/html,<h1>x</h1>')).toBeNull()

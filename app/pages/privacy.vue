@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ExternalLink, ShieldCheck } from 'lucide-vue-next'
+import { ArrowLeft, ExternalLink, Mail, ShieldCheck } from 'lucide-vue-next'
 
 const { t } = useI18n()
 const localePath = useLocalePath()
@@ -10,7 +10,10 @@ useSeoMeta({
   ogTitle: () => t('legal.privacy.metaTitle'),
   description: () => t('legal.privacy.metaDescription'),
   ogDescription: () => t('legal.privacy.metaDescription'),
-  ogImage: () => `${config.public.siteUrl}/og-image.svg`,
+  ogImage: () => `${config.public.siteUrl}/og-image.png`,
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogImageType: 'image/png',
   ogType: 'article',
 })
 </script>
@@ -93,6 +96,17 @@ useSeoMeta({
         <p class="mt-3">
           {{ t('legal.privacy.sections.limitedUse.body') }}
         </p>
+        <div class="mt-4">
+          <a
+            href="https://developers.google.com/terms/api-services-user-data-policy"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50/70 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:border-indigo-400 hover:bg-indigo-100/70 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300"
+          >
+            <span>{{ t('legal.privacy.sections.limitedUse.policyLinkLabel') }}</span>
+            <ExternalLink class="h-3.5 w-3.5" />
+          </a>
+        </div>
       </section>
 
       <section>
@@ -103,6 +117,14 @@ useSeoMeta({
           {{ t('legal.privacy.sections.control.body') }}
         </p>
         <div class="mt-4 flex flex-wrap gap-3">
+          <a
+            v-if="config.public.supportEmail"
+            :href="`mailto:${config.public.supportEmail}`"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50/60 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:border-indigo-400 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300"
+          >
+            <Mail class="h-3.5 w-3.5" />
+            <span>{{ config.public.supportEmail }}</span>
+          </a>
           <a
             href="https://myaccount.google.com/permissions"
             target="_blank"

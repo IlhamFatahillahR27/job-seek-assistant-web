@@ -1,13 +1,17 @@
 import type { GoogleUserProfile } from '../../shared/types/application'
 
+export const DRIVE_APPDATA_SCOPE = 'https://www.googleapis.com/auth/drive.appdata'
+
 export const GOOGLE_WEB_SCOPES = [
   'https://www.googleapis.com/auth/userinfo.email',
   'https://www.googleapis.com/auth/userinfo.profile',
-  'https://www.googleapis.com/auth/drive.appdata',
+  DRIVE_APPDATA_SCOPE,
 ].join(' ')
 
 const GIS_SCRIPT_URL = 'https://accounts.google.com/gsi/client'
 const USERINFO_ENDPOINT = 'https://www.googleapis.com/oauth2/v3/userinfo'
+const REVOKE_ENDPOINT = 'https://oauth2.googleapis.com/revoke'
+const DEFAULT_GIS_LOAD_TIMEOUT_MS = 15000
 
 export type GoogleAuthErrorCode =
   | 'missing_client_id'
@@ -71,7 +75,26 @@ declare global {
 
 let gisScriptPromise: Promise<void> | null = null
 
-export function loadGisScript(): Promise<void> {
+export function resetGisScriptLoaderForTests(): void {
+  gisScriptPromise = null
+}
+
+/**
+ * Checks whether Google's granted OAuth scope list includes the mandatory `drive.appdata` permission.
+ * Protects against Google Granular OAuth Consent where users uncheck Drive access.
+ */
+export function hasRequiredDriveScope(scope?: string): boolean {
+  if (!scope) return false
+  const grantedScopes = scope.trim().split(/\s+/)
+  return grantedScopes.includes(DRIVE_APPDATA_SCOPE)
+}
+
+export function parseExpiresInSeconds(raw: number | string | undefined): number {
+  const parsed = Number(raw)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 3600
+}
+
+export function loadGisScript(timeoutMs: number = DEFAULT_GIS_LOAD_TIMEOUT_MS): Promise<void> {
   if (typeof window === 'undefined') {
     return Promise.reject(new GoogleAuthError('script_failed', 'GIS is only available in browser'))
   }
@@ -86,33 +109,71 @@ export function loadGisScript(): Promise<void> {
 
   gisScriptPromise = new Promise<void>((resolve, reject) => {
     const existing = document.querySelector<HTMLScriptElement>(`script[src="${GIS_SCRIPT_URL}"]`)
-    if (existing) {
-      existing.addEventListener('load', () => resolve(), { once: true })
-      existing.addEventListener('error', () => {
-        gisScriptPromise = null
-        reject(new GoogleAuthError('script_failed', 'Failed to load Google Identity Services'))
-      }, { once: true })
-      return
+    let script: HTMLScriptElement
+
+    if (existing && existing.dataset.gisState === 'loading') {
+      script = existing
+    }
+    else {
+      if (existing) {
+        // Remove failed or stale <script> tag so retries never deadlock
+        existing.remove()
+      }
+      script = document.createElement('script')
+      script.src = GIS_SCRIPT_URL
+      script.async = true
+      script.defer = true
+      script.dataset.gisState = 'loading'
     }
 
-    const script = document.createElement('script')
-    script.src = GIS_SCRIPT_URL
-    script.async = true
-    script.defer = true
-    script.onload = () => {
+    let settled = false
+    const timer = window.setTimeout(() => {
+      if (settled) return
+      settled = true
+      script.dataset.gisState = 'error'
+      script.remove()
+      gisScriptPromise = null
+      reject(new GoogleAuthError('script_failed', 'Timed out loading Google Identity Services'))
+    }, timeoutMs)
+
+    const cleanup = () => {
+      window.clearTimeout(timer)
+      script.removeEventListener('load', onLoad)
+      script.removeEventListener('error', onError)
+    }
+
+    const onLoad = () => {
+      if (settled) return
+      settled = true
+      cleanup()
       if (window.google?.accounts?.oauth2) {
+        script.dataset.gisState = 'loaded'
         resolve()
       }
       else {
+        script.dataset.gisState = 'error'
+        script.remove()
         gisScriptPromise = null
         reject(new GoogleAuthError('script_failed', 'GIS loaded without oauth2 namespace'))
       }
     }
-    script.onerror = () => {
+
+    const onError = () => {
+      if (settled) return
+      settled = true
+      cleanup()
+      script.dataset.gisState = 'error'
+      script.remove()
       gisScriptPromise = null
       reject(new GoogleAuthError('script_failed', 'Failed to load Google Identity Services'))
     }
-    document.head.appendChild(script)
+
+    script.addEventListener('load', onLoad, { once: true })
+    script.addEventListener('error', onError, { once: true })
+
+    if (!script.isConnected) {
+      document.head.appendChild(script)
+    }
   })
 
   return gisScriptPromise
@@ -149,12 +210,19 @@ export async function requestGoogleAccessToken(
           return
         }
 
-        const expiresInSec = Number(response.expires_in ?? 3600)
+        // Explicitly enforce granular OAuth consent for drive.appdata
+        if (!hasRequiredDriveScope(response.scope)) {
+          void revokeGoogleToken(response.access_token)
+          reject(new GoogleAuthError('access_denied', 'Required drive.appdata scope was not granted'))
+          return
+        }
+
+        const expiresInSec = parseExpiresInSeconds(response.expires_in)
         resolve({
           accessToken: response.access_token,
           // Subtract 60s safety margin
           expiresAt: Date.now() + Math.max(expiresInSec - 60, 60) * 1000,
-          scope: response.scope || GOOGLE_WEB_SCOPES,
+          scope: response.scope!,
         })
       },
       error_callback: (err) => {
@@ -209,30 +277,15 @@ export async function revokeGoogleToken(accessToken: string): Promise<void> {
   }
 
   try {
-    await fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(accessToken)}`, {
+    await fetch(REVOKE_ENDPOINT, {
       method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams({ token: accessToken }),
     })
   }
   catch {
     // Best-effort revoke
-  }
-}
-
-/**
- * Fallback parser for `/auth/callback#access_token=...` redirect responses.
- */
-export function parseImplicitCallbackHash(hash: string): GoogleTokenResult | null {
-  const cleaned = hash.startsWith('#') ? hash.slice(1) : hash
-  if (!cleaned) return null
-
-  const params = new URLSearchParams(cleaned)
-  const accessToken = params.get('access_token')
-  if (!accessToken) return null
-
-  const expiresInSec = Number(params.get('expires_in') ?? '3600')
-  return {
-    accessToken,
-    expiresAt: Date.now() + Math.max(expiresInSec - 60, 60) * 1000,
-    scope: params.get('scope') || GOOGLE_WEB_SCOPES,
   }
 }

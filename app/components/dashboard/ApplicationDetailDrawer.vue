@@ -6,6 +6,8 @@ const props = defineProps<{
   record: JobApplicationRecord | null
   isSavingStatus?: boolean
   isDeleting?: boolean
+  disableEscape?: boolean
+  saveNotesHandler?: (recordId: string, notes: string) => Promise<boolean>
 }>()
 
 const emit = defineEmits<{
@@ -19,8 +21,13 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const localePath = useLocalePath()
 
+const drawerPanelRef = ref<HTMLElement | null>(null)
+const isDrawerOpen = computed(() => Boolean(props.record))
+
+useDialogA11y(isDrawerOpen, drawerPanelRef)
+
 const handleKeydown = (event: KeyboardEvent) => {
-  if (event.key === 'Escape' && props.record) {
+  if (event.key === 'Escape' && props.record && !props.disableEscape) {
     emit('close')
   }
 }
@@ -52,7 +59,11 @@ onBeforeUnmount(() => {
         :aria-label="record.job.title"
         @click.self="emit('close')"
       >
-        <div class="flex h-full w-full max-w-2xl flex-col bg-slate-50 shadow-2xl dark:bg-gray-950">
+        <div
+          ref="drawerPanelRef"
+          tabindex="-1"
+          class="flex h-full w-full max-w-2xl flex-col bg-slate-50 shadow-2xl focus:outline-none dark:bg-gray-950"
+        >
           <!-- Top Sticky Drawer Header -->
           <div class="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-3.5 dark:border-slate-800 dark:bg-gray-900">
             <p class="truncate text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -85,6 +96,7 @@ onBeforeUnmount(() => {
               :record="record"
               :is-saving-status="isSavingStatus"
               :is-deleting="isDeleting"
+              :save-notes-handler="saveNotesHandler"
               @status-change="emit('status-change', $event)"
               @save-notes="emit('save-notes', $event)"
               @edit="emit('edit')"

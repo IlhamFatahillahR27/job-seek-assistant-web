@@ -260,4 +260,93 @@ describe('ApplicationSyncService', () => {
     expect(snapshot.yearEntries[2025]?.file.records[0]?.deletedAt).toBeTruthy()
     expect(snapshot.yearEntries[2026]?.file.records[0]?.deletedAt).toBeNull()
   })
+
+  it('merges duplicate Drive files for the same year during syncAll and deletes orphan duplicate', async () => {
+    const recFromPrimary = createSampleRecord({ id: 'rec-primary', dedupeKey: 'a::1' })
+    const recFromDup = createSampleRecord({ id: 'rec-dup', dedupeKey: 'b::2' })
+
+    const remoteFiles: DriveFileMeta[] = [
+      { id: 'f-2026-old', name: 'jsa-applications-2026.v1.json', modifiedTime: '2026-11-14T08:00:00.000Z' },
+      { id: 'f-2026-new', name: 'jsa-applications-2026.v1.json', modifiedTime: '2026-11-15T08:00:00.000Z' },
+      { id: 'f-summary', name: 'jsa-summary-index.v1.json', modifiedTime: '2026-11-15T08:00:00.000Z' },
+    ]
+
+    const mockDrive = {
+      listAppDataFiles: vi.fn().mockResolvedValue(remoteFiles),
+      downloadJsonFile: vi.fn().mockImplementation(async (_tok: string, id: string) => ({
+        schemaVersion: 1,
+        year: 2026,
+        updatedAt: '2026-11-15T08:00:00.000Z',
+        records: id === 'f-2026-new' ? [recFromPrimary] : [recFromDup],
+      })),
+      updateJsonFile: vi.fn().mockImplementation(async (_tok: string, id: string) => ({
+        id,
+        name: id === 'f-summary' ? 'jsa-summary-index.v1.json' : 'jsa-applications-2026.v1.json',
+        modifiedTime: '2026-11-16T00:00:00.000Z',
+      })),
+      createJsonFile: vi.fn(),
+      findAppDataFile: vi.fn(),
+      findAppDataFiles: vi.fn(),
+      deleteFile: vi.fn().mockResolvedValue(undefined),
+    } as unknown as DriveAppDataService
+
+    const cache = createMemoryCache()
+    const syncService = new ApplicationSyncService(mockDrive, cache)
+    const result = await syncService.syncAll('tok', 'user-1')
+
+    expect(result.yearEntries[2026]?.file.records.map(r => r.id).sort()).toEqual(['rec-dup', 'rec-primary'])
+    expect(result.summaryFileId).toBe('f-summary')
+    expect(result.summaryModifiedTime).toBe('2026-11-16T00:00:00.000Z')
+    expect(mockDrive.deleteFile).toHaveBeenCalledWith('tok', 'f-2026-old')
+  })
+
+  it('persists first-year upload incrementally if cross-year second upload fails', async () => {
+    const original2025 = createSampleRecord({
+      id: 'move-partial',
+      appliedDateLocal: '2025-12-30',
+      appliedAt: '2025-12-30T10:00:00.000Z',
+      updatedAt: '2025-12-30T10:00:00.000Z',
+    })
+    const moved2026 = createSampleRecord({
+      id: 'move-partial',
+      appliedDateLocal: '2026-01-03',
+      appliedAt: '2026-01-03T12:00:00.000Z',
+      updatedAt: '2026-01-03T12:00:00.000Z',
+    })
+
+    const mockDrive = {
+      findAppDataFiles: vi.fn().mockResolvedValue([]),
+      findAppDataFile: vi.fn().mockResolvedValue(null),
+      downloadJsonFile: vi.fn(),
+      updateJsonFile: vi.fn(),
+      createJsonFile: vi.fn()
+        .mockResolvedValueOnce({
+          id: 'id-2025',
+          name: 'jsa-applications-2025.v1.json',
+          modifiedTime: '2026-01-03T12:01:00.000Z',
+        })
+        .mockRejectedValueOnce(new Error('Simulated network drop on 2026 upload')),
+    } as unknown as DriveAppDataService
+
+    const cache = createMemoryCache({
+      summary: null,
+      yearEntries: {
+        2025: {
+          file: { schemaVersion: 1, year: 2025, updatedAt: '2025-12-30T10:00:00.000Z', records: [original2025] },
+          fileId: 'f-2025',
+          modifiedTime: '2025-12-30T10:00:00.000Z',
+        },
+      },
+      meta: { pendingYears: [] },
+    })
+
+    const syncService = new ApplicationSyncService(mockDrive, cache)
+    await expect(
+      syncService.upsertRecordWithMerge('tok', 'user-1', moved2026, cache.current, { previousYear: 2025 }),
+    ).rejects.toThrow('Simulated network drop')
+
+    // 2025 succeeded and must already be removed from pendingYears, while 2026 stays pending
+    expect(cache.current.meta.pendingYears).toEqual([2026])
+    expect(cache.current.yearEntries[2025]?.fileId).toBe('id-2025')
+  })
 })

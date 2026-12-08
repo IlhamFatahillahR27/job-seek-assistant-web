@@ -136,6 +136,10 @@
       "eyebrow": "Core Features",
       "title": "One Flow from Discovery to Offer",
       "subtitle": "Fast browser Side Panel Extension + unified Web Dashboard.",
+      "badges": {
+        "score": "Score",
+        "cvGrounded": "CV Grounded"
+      },
       "items": {
         "aiMatch": {
           "title": "Zero-Hallucination AI Match",
@@ -261,6 +265,11 @@
       "eyebrow": "Security & Transparency",
       "title": "Your Career Data Stays Yours",
       "subtitle": "Zero-External-Database — your CV, emails, and history never touch our servers.",
+      "flow": {
+        "browser": "Your Browser",
+        "direct": "Direct",
+        "drive": "Your Drive"
+      },
       "cards": {
         "appData": {
           "title": "Google Drive appDataFolder",
@@ -352,11 +361,12 @@
         },
         "limitedUse": {
           "title": "5. Google API Services User Data Policy Compliance",
-          "body": "Job Seek Assistant's use and transfer of information received from Google APIs to any other app adheres strictly to the Google API Services User Data Policy, including the Limited Use requirements. We never sell, rent, or use user data for advertising or AI model training."
+          "body": "Job Seek Assistant's use and transfer of information received from Google APIs to any other app adheres strictly to the Google API Services User Data Policy, including the Limited Use requirements. We never sell, rent, or use user data for advertising or AI model training.",
+          "policyLinkLabel": "Read Google API Services User Data Policy"
         },
         "control": {
           "title": "6. Your Control, Data Deletion & Contact",
-          "body": "You remain in full control of your data. You may delete records anytime inside the Dashboard, clear hidden app data via Google Drive's Manage Apps settings, or revoke OAuth access permanently at myaccount.google.com/permissions. For questions or security reports, please open an issue on our official GitHub repository."
+          "body": "You remain in full control of your data. You may delete records anytime inside the Dashboard, clear hidden app data via Google Drive's Manage Apps settings, or revoke OAuth access permanently at myaccount.google.com/permissions. For privacy inquiries, support requests, or security reports, please contact the maintainer via the email address below or open an issue on our official GitHub repository."
         }
       }
     },
@@ -504,8 +514,23 @@
     },
     "reauth": {
       "title": "Google session needs refresh",
-      "description": "Your Google access token has expired (401). Your local changes remain safe in browser cache. Please sign in again to continue syncing.",
+      "description": "Your Google access token has expired or Drive permission was not granted. Your local changes remain safe in browser cache. Please sign in again to continue syncing.",
       "action": "Refresh Google Session"
+    },
+    "errors": {
+      "syncTitle": "Google Drive sync encountered an issue",
+      "retry": "Try Again",
+      "quotaExceeded": "Your Google Drive storage quota is full. Free up space in Google Drive and try syncing again."
+    },
+    "notices": {
+      "savedLocallyPendingSync": "Changes were saved safely to your browser's local cache and will sync to Google Drive once your connection and Google session recover.",
+      "localStorageUnavailable": "Local browser storage (IndexedDB) is unavailable or full. Check private-browsing limits to ensure offline changes can be saved."
+    },
+    "logoutConfirm": {
+      "title": "You have unsynced local changes",
+      "description": "{count} year file(s) have not been synced to Google Drive yet. Signing out now will clear your local browser cache. We recommend syncing first.",
+      "syncFirst": "Sync First",
+      "forceLogout": "Sign Out Anyway"
     },
     "kpi": {
       "timeframes": {
@@ -663,6 +688,7 @@
       "notesTitle": "Personal Notes",
       "notesSaving": "Saving...",
       "notesSaved": "Saved",
+      "notesSaveFailed": "Save failed",
       "notesPlaceholder": "Add interview schedule, HR contact, salary expectations, meeting links, or reflections..."
     },
     "form": {
@@ -671,6 +697,7 @@
       "editTitle": "Edit Application Details",
       "editSubtitle": "Update job info, application date, pipeline status, or personal notes.",
       "requiredError": "Job title, company name, and application date are required.",
+      "invalidDateError": "Invalid application date (please choose a year between {minYear} and {maxYear}).",
       "invalidUrlError": "Invalid job URL format (must start with https:// or http://).",
       "duplicateWarning": "A similar application was already logged on {date} with status {status}. You can still save if you intentionally re-applied.",
       "titleLabel": "Job Title",
@@ -706,7 +733,10 @@
       "summaryTab": "Summary Index (v1)",
       "yearsTab": "Year Files ({count})",
       "driveMetaTab": "Drive Metadata ({count})",
-      "noData": "No JSON content stored yet."
+      "noData": "No JSON content stored yet.",
+      "downloadBackup": "Download JSON Backup",
+      "truncatedNotice": "JSON preview is truncated to keep the page responsive.",
+      "showFull": "Show full JSON"
     },
     "settings": {
       "metaTitle": "Settings — Job Seek Assistant Dashboard",
@@ -734,8 +764,8 @@
       "playButton": "Play Extension guide video",
       "clickToPlay": "Click to play walkthrough video",
       "durationBadge": "~3 min walkthrough",
-      "fallbackBadge": "Interactive Guide • Final Video Coming Soon",
-      "fallbackNote": "Click any chapter on the right to preview each setup step. The final video player will appear here automatically once the YouTube URL is configured.",
+      "fallbackBadge": "Interactive Guide • Video Walkthrough Coming Soon",
+      "fallbackNote": "Click any chapter on the right to preview each step from Extension setup through Dashboard tracking.",
       "fallbackLocaleNote": "This video is currently available in one language with closed captions (CC).",
       "chaptersTitle": "Quick Chapters & Steps",
       "privacyNote": "Bandwidth-friendly: video only loads when clicked (youtube-nocookie privacy embed)."

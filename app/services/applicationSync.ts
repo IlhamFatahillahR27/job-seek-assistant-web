@@ -12,6 +12,10 @@ import {
   mergeRecords,
   recomputeSummaryIndex,
 } from '../utils/applicationMerge'
+import {
+  validateApplicationsYearFile,
+  validateSummaryIndex,
+} from '../utils/schemaValidation'
 import { DriveAppDataService, driveAppDataService } from './driveAppData'
 import {
   loadCachedSnapshot,
@@ -26,11 +30,14 @@ export interface SyncResult {
   remoteFiles: DriveFileMeta[]
   lastSyncedAt: string
   pendingYears: number[]
+  summaryFileId?: string
+  summaryModifiedTime?: string
+  localCacheSaved: boolean
 }
 
 export interface CacheAdapter {
   load: (userSub: string) => Promise<LocalCachedSnapshot>
-  save: (userSub: string, snapshot: LocalCachedSnapshot) => Promise<void>
+  save: (userSub: string, snapshot: LocalCachedSnapshot) => Promise<boolean | void>
 }
 
 const defaultCacheAdapter: CacheAdapter = {
@@ -49,6 +56,10 @@ function toYearFilesMap(entries: Record<number, CachedYearEntry>): Record<number
   return map
 }
 
+function sortFilesNewestFirst(files: DriveFileMeta[]): DriveFileMeta[] {
+  return [...files].sort((a, b) => Date.parse(b.modifiedTime) - Date.parse(a.modifiedTime))
+}
+
 export class ApplicationSyncService {
   private readonly drive: DriveAppDataService
   private readonly cache: CacheAdapter
@@ -61,9 +72,23 @@ export class ApplicationSyncService {
     this.cache = cache
   }
 
+  private async cleanupDuplicateFiles(accessToken: string, duplicateFiles: DriveFileMeta[]): Promise<void> {
+    if (!duplicateFiles.length || typeof this.drive.deleteFile !== 'function') return
+    for (const dup of duplicateFiles) {
+      try {
+        await this.drive.deleteFile(accessToken, dup.id)
+      }
+      catch {
+        // Best-effort cleanup; merged records are already safe in the primary file
+      }
+    }
+  }
+
   /**
    * Full bidirectional sync between local IndexedDB snapshot and Google Drive `appDataFolder`.
    * - Downloads any remote year file newer than cached `modifiedTime` and merges per-record (LWW).
+   * - Merges and cleans up duplicate Drive files sharing the same year filename.
+   * - Validates downloaded JSON payloads at runtime before merging.
    * - Pushes pending local years and updates `jsa-summary-index.v1.json`.
    */
   async syncAll(
@@ -83,34 +108,55 @@ export class ApplicationSyncService {
       : await this.cache.load(userSub)
 
     const remoteFiles = await this.drive.listAppDataFiles(accessToken)
-    const remoteSummaryMeta = remoteFiles.find(f => f.name === SUMMARY_INDEX_FILENAME)
-    const remoteYearMetas = new Map<number, DriveFileMeta>()
+    const remoteSummaryMetas = sortFilesNewestFirst(
+      remoteFiles.filter(f => f.name === SUMMARY_INDEX_FILENAME),
+    )
+    const remoteSummaryMeta = remoteSummaryMetas[0]
+    const duplicateSummaryMetas = remoteSummaryMetas.slice(1)
 
+    const remoteYearGroups = new Map<number, DriveFileMeta[]>()
     for (const file of remoteFiles) {
       const year = parseYearFromFileName(file.name)
       if (year !== null) {
-        remoteYearMetas.set(year, file)
+        const list = remoteYearGroups.get(year) ?? []
+        list.push(file)
+        remoteYearGroups.set(year, list)
+      }
+    }
+
+    const remotePrimaryYearMetas = new Map<number, DriveFileMeta>()
+    const remoteDuplicateYearMetas = new Map<number, DriveFileMeta[]>()
+    for (const [year, files] of remoteYearGroups.entries()) {
+      const sorted = sortFilesNewestFirst(files)
+      remotePrimaryYearMetas.set(year, sorted[0]!)
+      if (sorted.length > 1) {
+        remoteDuplicateYearMetas.set(year, sorted.slice(1))
       }
     }
 
     const pendingSet = new Set<number>(snapshot.meta.pendingYears)
     const nowIso = new Date().toISOString()
-    let summaryNeedsUpload = false
+    let summaryNeedsUpload = duplicateSummaryMetas.length > 0
 
-    // 1. Download remote year files that are missing locally or have a newer modifiedTime
-    for (const [year, remoteMeta] of remoteYearMetas.entries()) {
+    // 1. Download remote year files that are missing locally, newer than cache, or have duplicates
+    for (const [year, primaryMeta] of remotePrimaryYearMetas.entries()) {
+      const duplicates = remoteDuplicateYearMetas.get(year) ?? []
       const localEntry = snapshot.yearEntries[year]
-      const remoteIsNewer = !localEntry || localEntry.modifiedTime !== remoteMeta.modifiedTime
+      const remoteIsNewer = !localEntry || localEntry.modifiedTime !== primaryMeta.modifiedTime || duplicates.length > 0
 
       if (remoteIsNewer) {
-        const remoteFile = await this.drive.downloadJsonFile<ApplicationsYearFile>(
-          accessToken,
-          remoteMeta.id,
-        )
+        const filesToRead = [primaryMeta, ...duplicates]
+        let combinedRemoteRecords: JobApplicationRecord[] = []
+
+        for (const meta of filesToRead) {
+          const rawRemote = await this.drive.downloadJsonFile<unknown>(accessToken, meta.id)
+          const validated = validateApplicationsYearFile(rawRemote, year)
+          combinedRemoteRecords = mergeRecords(combinedRemoteRecords, validated.records)
+        }
 
         const mergedRecords = localEntry
-          ? mergeRecords(localEntry.file.records, remoteFile.records)
-          : remoteFile.records
+          ? mergeRecords(localEntry.file.records, combinedRemoteRecords)
+          : combinedRemoteRecords
 
         snapshot.yearEntries[year] = {
           file: {
@@ -119,8 +165,13 @@ export class ApplicationSyncService {
             updatedAt: nowIso,
             records: mergedRecords,
           },
-          fileId: remoteMeta.id,
-          modifiedTime: remoteMeta.modifiedTime,
+          fileId: primaryMeta.id,
+          modifiedTime: primaryMeta.modifiedTime,
+        }
+
+        if (duplicates.length > 0) {
+          // Force write-back of deduplicated merged records to primary file before deleting duplicates
+          pendingSet.add(year)
         }
       }
     }
@@ -134,7 +185,7 @@ export class ApplicationSyncService {
       }
 
       const fileName = getYearFileName(year)
-      const remoteMeta = remoteYearMetas.get(year)
+      const remoteMeta = remotePrimaryYearMetas.get(year)
       const updatedFile: ApplicationsYearFile = {
         schemaVersion: 1,
         year,
@@ -153,6 +204,16 @@ export class ApplicationSyncService {
       }
       pendingSet.delete(year)
       summaryNeedsUpload = true
+
+      // Clean up duplicate Drive files only AFTER primary upload succeeds
+      const duplicates = remoteDuplicateYearMetas.get(year)
+      if (duplicates?.length) {
+        await this.cleanupDuplicateFiles(accessToken, duplicates)
+      }
+
+      // Persist incrementally after each year succeeds
+      snapshot.meta.pendingYears = Array.from(pendingSet)
+      await this.cache.save(userSub, snapshot)
     }
 
     // 3. Recompute or download summary index
@@ -168,6 +229,10 @@ export class ApplicationSyncService {
 
         snapshot.meta.summaryFileId = uploadedSummary.id
         snapshot.meta.summaryModifiedTime = uploadedSummary.modifiedTime
+
+        if (duplicateSummaryMetas.length > 0) {
+          await this.cleanupDuplicateFiles(accessToken, duplicateSummaryMetas)
+        }
       }
       else {
         snapshot.meta.summaryFileId = remoteSummaryMeta.id
@@ -175,10 +240,11 @@ export class ApplicationSyncService {
       }
     }
     else if (remoteSummaryMeta) {
-      snapshot.summary = await this.drive.downloadJsonFile<ApplicationSummaryIndex>(
+      const rawSummary = await this.drive.downloadJsonFile<unknown>(
         accessToken,
         remoteSummaryMeta.id,
       )
+      snapshot.summary = validateSummaryIndex(rawSummary)
       snapshot.meta.summaryFileId = remoteSummaryMeta.id
       snapshot.meta.summaryModifiedTime = remoteSummaryMeta.modifiedTime
     }
@@ -186,7 +252,7 @@ export class ApplicationSyncService {
     snapshot.meta.lastSyncedAt = nowIso
     snapshot.meta.pendingYears = Array.from(pendingSet)
 
-    await this.cache.save(userSub, snapshot)
+    const saved = await this.cache.save(userSub, snapshot)
 
     return {
       summary: snapshot.summary,
@@ -194,6 +260,9 @@ export class ApplicationSyncService {
       remoteFiles,
       lastSyncedAt: nowIso,
       pendingYears: snapshot.meta.pendingYears,
+      summaryFileId: snapshot.meta.summaryFileId,
+      summaryModifiedTime: snapshot.meta.summaryModifiedTime,
+      localCacheSaved: saved !== false,
     }
   }
 
@@ -202,8 +271,9 @@ export class ApplicationSyncService {
    * 1. Merges record into local snapshot and persists to IndexedDB immediately.
    *    If the record's year changed (`previousYear !== targetYear`), writes a soft-delete
    *    tombstone in `previousYear` so LWW merges never resurrect the old entry.
-   * 2. Checks Drive `modifiedTime` before PATCH; downloads & merges if remote changed.
-   * 3. Uploads updated year file(s) + recomputed `jsa-summary-index.v1.json`.
+   * 2. Checks Drive `modifiedTime` (and duplicate files) before PATCH; downloads & merges if remote changed.
+   * 3. Persists snapshot incrementally to IndexedDB after each year file succeeds uploading.
+   * 4. Uploads recomputed `jsa-summary-index.v1.json`.
    */
   async upsertRecordWithMerge(
     accessToken: string | null,
@@ -211,7 +281,7 @@ export class ApplicationSyncService {
     record: JobApplicationRecord,
     currentSnapshot: LocalCachedSnapshot,
     options?: { previousYear?: number },
-  ): Promise<{ snapshot: LocalCachedSnapshot; syncedToDrive: boolean }> {
+  ): Promise<{ snapshot: LocalCachedSnapshot; syncedToDrive: boolean; localCacheSaved: boolean }> {
     const nowIso = new Date().toISOString()
     const year = extractYearFromLocalDate(record.appliedDateLocal) ?? new Date().getFullYear()
     const previousYear = options?.previousYear && options.previousYear !== year
@@ -270,10 +340,11 @@ export class ApplicationSyncService {
     snapshot.summary = recomputeSummaryIndex(toYearFilesMap(snapshot.yearEntries), nowIso)
 
     // Always persist locally first (Local-First safety)
-    await this.cache.save(userSub, snapshot)
+    const initialSaved = await this.cache.save(userSub, snapshot)
+    const localCacheSaved = initialSaved !== false
 
     if (!accessToken) {
-      return { snapshot, syncedToDrive: false }
+      return { snapshot, syncedToDrive: false, localCacheSaved }
     }
 
     for (const targetYear of affectedYears) {
@@ -281,15 +352,25 @@ export class ApplicationSyncService {
       if (!localTargetEntry) continue
 
       const fileName = getYearFileName(targetYear)
-      const remoteMeta = await this.drive.findAppDataFile(accessToken, fileName)
+      const remoteMatches = typeof this.drive.findAppDataFiles === 'function'
+        ? await this.drive.findAppDataFiles(accessToken, fileName)
+        : (await this.drive.findAppDataFile(accessToken, fileName).then(f => (f ? [f] : [])))
+
+      const remoteMeta = remoteMatches[0] ?? null
+      const duplicateMetas = remoteMatches.slice(1)
 
       let finalRecords = localTargetEntry.file.records
-      if (remoteMeta && remoteMeta.modifiedTime !== localTargetEntry.modifiedTime) {
-        const remoteFile = await this.drive.downloadJsonFile<ApplicationsYearFile>(
-          accessToken,
-          remoteMeta.id,
-        )
-        finalRecords = mergeRecords(localTargetEntry.file.records, remoteFile.records)
+      if (
+        remoteMeta
+        && (remoteMeta.modifiedTime !== localTargetEntry.modifiedTime || duplicateMetas.length > 0)
+      ) {
+        let combinedRemoteRecords: JobApplicationRecord[] = []
+        for (const meta of remoteMatches) {
+          const rawRemote = await this.drive.downloadJsonFile<unknown>(accessToken, meta.id)
+          const validated = validateApplicationsYearFile(rawRemote, targetYear)
+          combinedRemoteRecords = mergeRecords(combinedRemoteRecords, validated.records)
+        }
+        finalRecords = mergeRecords(localTargetEntry.file.records, combinedRemoteRecords)
       }
 
       const finalYearFile: ApplicationsYearFile = {
@@ -308,12 +389,28 @@ export class ApplicationSyncService {
         fileId: uploadedYearMeta.id,
         modifiedTime: uploadedYearMeta.modifiedTime,
       }
+
+      // Remove only this completed year from pendingYears and persist incrementally
+      // so a partial failure on a subsequent year never loses this upload's state
+      snapshot.meta.pendingYears = snapshot.meta.pendingYears.filter(y => y !== targetYear)
+      snapshot.summary = recomputeSummaryIndex(toYearFilesMap(snapshot.yearEntries), nowIso)
+      await this.cache.save(userSub, snapshot)
+
+      if (duplicateMetas.length > 0) {
+        await this.cleanupDuplicateFiles(accessToken, duplicateMetas)
+      }
     }
 
     const finalSummary = recomputeSummaryIndex(toYearFilesMap(snapshot.yearEntries), nowIso)
     snapshot.summary = finalSummary
 
-    const remoteSummaryMeta = await this.drive.findAppDataFile(accessToken, SUMMARY_INDEX_FILENAME)
+    const remoteSummaryMatches = typeof this.drive.findAppDataFiles === 'function'
+      ? await this.drive.findAppDataFiles(accessToken, SUMMARY_INDEX_FILENAME)
+      : (await this.drive.findAppDataFile(accessToken, SUMMARY_INDEX_FILENAME).then(f => (f ? [f] : [])))
+
+    const remoteSummaryMeta = remoteSummaryMatches[0] ?? null
+    const duplicateSummaryMetas = remoteSummaryMatches.slice(1)
+
     const uploadedSummaryMeta = remoteSummaryMeta
       ? await this.drive.updateJsonFile(accessToken, remoteSummaryMeta.id, finalSummary)
       : await this.drive.createJsonFile(accessToken, SUMMARY_INDEX_FILENAME, finalSummary)
@@ -321,12 +418,18 @@ export class ApplicationSyncService {
     snapshot.meta.summaryFileId = uploadedSummaryMeta.id
     snapshot.meta.summaryModifiedTime = uploadedSummaryMeta.modifiedTime
     snapshot.meta.lastSyncedAt = nowIso
-    const affectedSet = new Set(affectedYears)
-    snapshot.meta.pendingYears = snapshot.meta.pendingYears.filter(y => !affectedSet.has(y))
 
-    await this.cache.save(userSub, snapshot)
+    const finalSaved = await this.cache.save(userSub, snapshot)
 
-    return { snapshot, syncedToDrive: true }
+    if (duplicateSummaryMetas.length > 0) {
+      await this.cleanupDuplicateFiles(accessToken, duplicateSummaryMetas)
+    }
+
+    return {
+      snapshot,
+      syncedToDrive: true,
+      localCacheSaved: localCacheSaved && finalSaved !== false,
+    }
   }
 }
 

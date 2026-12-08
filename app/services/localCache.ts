@@ -3,6 +3,10 @@ import type {
   ApplicationSummaryIndex,
   ApplicationsYearFile,
 } from '../../shared/types/application'
+import {
+  validateApplicationsYearFile,
+  validateSummaryIndex,
+} from '../utils/schemaValidation'
 
 export interface CachedYearEntry {
   file: ApplicationsYearFile
@@ -53,9 +57,9 @@ export async function loadCachedSnapshot(userSub: string): Promise<LocalCachedSn
   }
 
   try {
-    const [summary, meta, allKeys] = await Promise.all([
-      get<ApplicationSummaryIndex>(summaryKey(userSub)),
-      get<CachedSyncMeta>(metaKey(userSub)),
+    const [rawSummary, rawMeta, allKeys] = await Promise.all([
+      get<unknown>(summaryKey(userSub)),
+      get<Partial<CachedSyncMeta>>(metaKey(userSub)),
       keys(),
     ])
 
@@ -71,17 +75,34 @@ export async function loadCachedSnapshot(userSub: string): Promise<LocalCachedSn
         const yearStr = k.slice(prefix.length)
         const year = Number.parseInt(yearStr, 10)
         if (Number.isNaN(year)) return
-        const entry = await get<CachedYearEntry>(k)
-        if (entry) {
-          yearEntries[year] = entry
+        const entry = await get<Partial<CachedYearEntry>>(k)
+        if (!entry?.file) return
+        try {
+          yearEntries[year] = {
+            file: validateApplicationsYearFile(entry.file, year),
+            fileId: typeof entry.fileId === 'string' ? entry.fileId : undefined,
+            modifiedTime: typeof entry.modifiedTime === 'string' ? entry.modifiedTime : undefined,
+          }
+        }
+        catch {
+          // Skip corrupted local cache entry; Drive sync will heal it
         }
       }),
     )
 
+    const pendingYears = Array.isArray(rawMeta?.pendingYears)
+      ? rawMeta.pendingYears.filter((y): y is number => typeof y === 'number' && Number.isInteger(y))
+      : []
+
     return {
-      summary: summary ?? null,
+      summary: validateSummaryIndex(rawSummary),
       yearEntries,
-      meta: meta ?? { pendingYears: [] },
+      meta: {
+        lastSyncedAt: typeof rawMeta?.lastSyncedAt === 'string' ? rawMeta.lastSyncedAt : undefined,
+        summaryFileId: typeof rawMeta?.summaryFileId === 'string' ? rawMeta.summaryFileId : undefined,
+        summaryModifiedTime: typeof rawMeta?.summaryModifiedTime === 'string' ? rawMeta.summaryModifiedTime : undefined,
+        pendingYears,
+      },
     }
   }
   catch {
@@ -89,11 +110,15 @@ export async function loadCachedSnapshot(userSub: string): Promise<LocalCachedSn
   }
 }
 
+/**
+ * Persists snapshot to browser IndexedDB.
+ * Returns `true` on success, `false` if IndexedDB is unavailable or throws (e.g. QuotaExceededError).
+ */
 export async function saveCachedSnapshot(
   userSub: string,
   snapshot: LocalCachedSnapshot,
-): Promise<void> {
-  if (!userSub || typeof indexedDB === 'undefined') return
+): Promise<boolean> {
+  if (!userSub || typeof indexedDB === 'undefined') return false
 
   try {
     const writes: Promise<void>[] = [
@@ -112,22 +137,24 @@ export async function saveCachedSnapshot(
     }
 
     await Promise.all(writes)
+    return true
   }
   catch {
-    // Best-effort local persistence
+    return false
   }
 }
 
-export async function clearUserCache(userSub: string): Promise<void> {
-  if (!userSub || typeof indexedDB === 'undefined') return
+export async function clearUserCache(userSub: string): Promise<boolean> {
+  if (!userSub || typeof indexedDB === 'undefined') return false
 
   try {
     const allKeys = await keys()
     const prefix = userKeyPrefix(userSub)
     const userKeys = allKeys.filter(k => String(k).startsWith(prefix))
     await Promise.all(userKeys.map(k => del(k)))
+    return true
   }
   catch {
-    // Ignore IndexedDB cleanup errors
+    return false
   }
 }

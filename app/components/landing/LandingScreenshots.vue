@@ -19,6 +19,8 @@ type MockupStyle = 'browser-single' | 'sidepanel-duo' | 'browser-tabbed'
 interface CuratedImage {
   id: string
   src: string
+  width: number
+  height: number
   label: string
   address?: string
 }
@@ -43,6 +45,18 @@ const activeTab = ref<TabId>('instagram')
 const focusedIndex = ref(0)
 const isLightboxOpen = ref(false)
 const lightboxIndex = ref(0)
+const lightboxDialogRef = ref<HTMLElement | null>(null)
+
+useDialogA11y(isLightboxOpen, lightboxDialogRef)
+
+const displaySiteHost = computed(() => {
+  try {
+    return new URL(config.public.siteUrl).host
+  }
+  catch {
+    return 'jobseekassistant.pages.dev'
+  }
+})
 
 const scenes = computed<ShowcaseScene[]>(() => [
   {
@@ -62,7 +76,9 @@ const scenes = computed<ShowcaseScene[]>(() => [
     images: [
       {
         id: 'instagram-vision',
-        src: '/images/screenshots/extension-instagram-vision-extract.png',
+        src: '/images/screenshots/extension-instagram-vision-extract.webp',
+        width: 1920,
+        height: 958,
         label: t('landing.screenshots.tabs.instagram.caption'),
         address: t('landing.screenshots.tabs.instagram.address'),
       },
@@ -85,12 +101,16 @@ const scenes = computed<ShowcaseScene[]>(() => [
     images: [
       {
         id: 'analysis-score',
-        src: '/images/screenshots/extension-analysis-match-score.png',
+        src: '/images/screenshots/extension-analysis-match-score.webp',
+        width: 387,
+        height: 912,
         label: t('landing.screenshots.tabs.analysis.panels.score'),
       },
       {
         id: 'analysis-gaps',
-        src: '/images/screenshots/extension-analysis-skill-gaps.png',
+        src: '/images/screenshots/extension-analysis-skill-gaps.webp',
+        width: 387,
+        height: 907,
         label: t('landing.screenshots.tabs.analysis.panels.gaps'),
       },
     ],
@@ -112,12 +132,16 @@ const scenes = computed<ShowcaseScene[]>(() => [
     images: [
       {
         id: 'email-composer',
-        src: '/images/screenshots/extension-email-composer-dispatch.png',
+        src: '/images/screenshots/extension-email-composer-dispatch.webp',
+        width: 387,
+        height: 907,
         label: t('landing.screenshots.tabs.email.panels.composer'),
       },
       {
         id: 'email-guardrail',
-        src: '/images/screenshots/extension-email-tone-guardrail.png',
+        src: '/images/screenshots/extension-email-tone-guardrail.webp',
+        width: 387,
+        height: 907,
         label: t('landing.screenshots.tabs.email.panels.guardrail'),
       },
     ],
@@ -139,15 +163,19 @@ const scenes = computed<ShowcaseScene[]>(() => [
     images: [
       {
         id: 'dashboard-overview',
-        src: '/images/screenshots/dashboard-overview-heatmap.png',
+        src: '/images/screenshots/dashboard-overview-heatmap.webp',
+        width: 1920,
+        height: 954,
         label: t('landing.screenshots.tabs.dashboard.views.overview'),
-        address: 'jobseekassistant.pages.dev/dashboard',
+        address: `${displaySiteHost.value}/dashboard`,
       },
       {
         id: 'dashboard-history',
-        src: '/images/screenshots/dashboard-application-history.png',
+        src: '/images/screenshots/dashboard-application-history.webp',
+        width: 1920,
+        height: 956,
         label: t('landing.screenshots.tabs.dashboard.views.history'),
-        address: 'jobseekassistant.pages.dev/dashboard/applications',
+        address: `${displaySiteHost.value}/dashboard/applications`,
       },
     ],
   },
@@ -389,6 +417,8 @@ onBeforeUnmount(() => {
                       <img
                         :src="shot.src"
                         :alt="shot.label"
+                        :width="shot.width"
+                        :height="shot.height"
                         loading="lazy"
                         decoding="async"
                         class="max-h-[480px] w-full object-cover object-top"
@@ -507,6 +537,8 @@ onBeforeUnmount(() => {
                   :key="activeImage.id"
                   :src="activeImage.src"
                   :alt="activeImage.label"
+                  :width="activeImage.width"
+                  :height="activeImage.height"
                   loading="lazy"
                   decoding="async"
                   class="max-h-[560px] w-full object-contain transition-transform duration-300 group-hover:scale-[1.01]"
@@ -536,7 +568,11 @@ onBeforeUnmount(() => {
         :aria-label="lightboxImage.label"
         @click.self="isLightboxOpen = false"
       >
-        <div class="flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-slate-700 bg-white shadow-2xl dark:bg-gray-900">
+        <div
+          ref="lightboxDialogRef"
+          tabindex="-1"
+          class="flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-slate-700 bg-white shadow-2xl focus:outline-none dark:bg-gray-900"
+        >
           <div class="flex items-center justify-between gap-4 border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
             <div class="min-w-0">
               <h3 class="truncate text-sm font-bold text-slate-900 dark:text-white">

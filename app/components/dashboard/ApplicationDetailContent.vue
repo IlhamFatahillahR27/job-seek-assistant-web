@@ -35,6 +35,7 @@ const props = defineProps<{
   record: JobApplicationRecord
   isSavingStatus?: boolean
   isDeleting?: boolean
+  saveNotesHandler?: (recordId: string, notes: string) => Promise<boolean>
 }>()
 
 const emit = defineEmits<{
@@ -47,11 +48,12 @@ const emit = defineEmits<{
 const { t, locale } = useI18n()
 
 const notesDraft = ref(props.record.notes ?? '')
-const notesSaveState = ref<'idle' | 'dirty' | 'saving' | 'saved'>('idle')
+const notesSaveState = ref<'idle' | 'dirty' | 'saving' | 'saved' | 'error'>('idle')
 const showDeleteConfirm = ref(false)
 const showDescription = ref(!props.record.analysis)
 
 let debounceTimer: ReturnType<typeof setTimeout> | null = null
+let activeSaveSeq = 0
 
 const clearDebounce = () => {
   if (debounceTimer) {
@@ -60,9 +62,53 @@ const clearDebounce = () => {
   }
 }
 
+const persistNotesFor = async (targetRecordId: string, draft: string, existingNotes: string | undefined) => {
+  clearDebounce()
+  const trimmed = draft.trim()
+  const existing = (existingNotes ?? '').trim()
+  if (trimmed === existing) {
+    if (props.record.id === targetRecordId) {
+      notesSaveState.value = 'saved'
+    }
+    return
+  }
+
+  const seq = ++activeSaveSeq
+  if (props.record.id === targetRecordId) {
+    notesSaveState.value = 'saving'
+  }
+
+  if (props.saveNotesHandler) {
+    try {
+      const ok = await props.saveNotesHandler(targetRecordId, draft)
+      if (props.record.id === targetRecordId && seq === activeSaveSeq) {
+        notesSaveState.value = ok ? 'saved' : 'error'
+      }
+    }
+    catch {
+      if (props.record.id === targetRecordId && seq === activeSaveSeq) {
+        notesSaveState.value = 'error'
+      }
+    }
+  }
+  else {
+    emit('save-notes', draft)
+    if (props.record.id === targetRecordId && seq === activeSaveSeq) {
+      notesSaveState.value = 'saved'
+    }
+  }
+}
+
+const triggerSaveNotes = () => {
+  void persistNotesFor(props.record.id, notesDraft.value, props.record.notes)
+}
+
 watch(
   () => props.record.id,
-  () => {
+  (_nextId, prevId) => {
+    if (prevId && notesSaveState.value === 'dirty') {
+      void persistNotesFor(prevId, notesDraft.value, undefined)
+    }
     clearDebounce()
     notesDraft.value = props.record.notes ?? ''
     notesSaveState.value = 'idle'
@@ -81,23 +127,6 @@ watch(
   },
 )
 
-const triggerSaveNotes = () => {
-  clearDebounce()
-  const trimmed = notesDraft.value.trim()
-  const existing = (props.record.notes ?? '').trim()
-  if (trimmed === existing) {
-    notesSaveState.value = 'saved'
-    return
-  }
-  notesSaveState.value = 'saving'
-  emit('save-notes', notesDraft.value)
-  setTimeout(() => {
-    if (notesSaveState.value === 'saving') {
-      notesSaveState.value = 'saved'
-    }
-  }, 400)
-}
-
 const handleNotesInput = () => {
   notesSaveState.value = 'dirty'
   clearDebounce()
@@ -107,6 +136,9 @@ const handleNotesInput = () => {
 }
 
 onBeforeUnmount(() => {
+  if (notesSaveState.value === 'dirty') {
+    void persistNotesFor(props.record.id, notesDraft.value, props.record.notes)
+  }
   clearDebounce()
 })
 
@@ -538,6 +570,13 @@ const handleStatusSelect = (event: Event) => {
             <Check class="h-3 w-3" />
             {{ t('dashboard.detail.notesSaved') }}
           </span>
+          <span
+            v-else-if="notesSaveState === 'error'"
+            class="inline-flex items-center gap-1 font-semibold text-rose-600 dark:text-rose-400"
+          >
+            <AlertCircle class="h-3 w-3" />
+            {{ t('dashboard.detail.notesSaveFailed') }}
+          </span>
           <button
             type="button"
             class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:text-slate-200"
@@ -553,6 +592,7 @@ const handleStatusSelect = (event: Event) => {
         :id="`notes-input-${record.id}`"
         v-model="notesDraft"
         rows="4"
+        maxlength="5000"
         :placeholder="t('dashboard.detail.notesPlaceholder')"
         class="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-gray-950/70 dark:text-slate-100 dark:focus:bg-gray-950"
         @input="handleNotesInput"

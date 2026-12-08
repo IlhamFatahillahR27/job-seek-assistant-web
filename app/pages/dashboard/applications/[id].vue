@@ -30,7 +30,7 @@ useSeoMeta({
 })
 
 onMounted(async () => {
-  if (applicationsStore.allActiveRecords.length === 0) {
+  if (!applicationsStore.hasHydrated) {
     await applicationsStore.hydrateAndSync()
   }
 })
@@ -46,17 +46,17 @@ const handleStatusChange = async (status: ApplicationStatus) => {
   }
 }
 
-const handleSaveNotes = async (notes: string) => {
-  if (!record.value) return
-  await applicationsStore.updateApplicationNotes(record.value.id, notes)
+const handleSaveNotes = async (targetRecordId: string, notes: string): Promise<boolean> => {
+  const result = await applicationsStore.updateApplicationNotes(targetRecordId, notes)
+  return result.savedLocally
 }
 
 const handleEditSubmit = async (payload: ManualApplicationInput) => {
   if (!record.value) return
   isSubmittingEdit.value = true
   try {
-    const ok = await applicationsStore.updateApplicationDetails(record.value.id, payload)
-    if (ok) {
+    const result = await applicationsStore.updateApplicationDetails(record.value.id, payload)
+    if (result.savedLocally) {
       isEditModalOpen.value = false
     }
   }
@@ -69,8 +69,8 @@ const handleDelete = async () => {
   if (!record.value) return
   isDeleting.value = true
   try {
-    const ok = await applicationsStore.softDeleteApplication(record.value.id)
-    if (ok) {
+    const result = await applicationsStore.softDeleteApplication(record.value.id)
+    if (result.savedLocally) {
       await router.push(localePath('/dashboard/applications'))
     }
   }
@@ -100,8 +100,8 @@ const handleDelete = async () => {
         :record="record"
         :is-saving-status="isSavingStatus"
         :is-deleting="isDeleting"
+        :save-notes-handler="handleSaveNotes"
         @status-change="handleStatusChange"
-        @save-notes="handleSaveNotes"
         @edit="isEditModalOpen = true"
         @delete="handleDelete"
       />

@@ -3,7 +3,6 @@ import type { GoogleUserProfile } from '../../shared/types/application'
 import {
   GoogleAuthError,
   fetchGoogleUserProfile,
-  parseImplicitCallbackHash,
   requestGoogleAccessToken,
   revokeGoogleToken,
   type GoogleAuthErrorCode,
@@ -27,8 +26,35 @@ export const useAuthStore = defineStore('auth', () => {
   const needsReauth = ref(false)
   const errorCode = ref<GoogleAuthErrorCode | null>(null)
 
+  let expiryTimer: ReturnType<typeof setTimeout> | null = null
+
+  function clearExpiryTimer() {
+    if (expiryTimer !== null) {
+      clearTimeout(expiryTimer)
+      expiryTimer = null
+    }
+  }
+
+  function scheduleExpiryTimer(targetExpiresAt: number) {
+    clearExpiryTimer()
+    if (!import.meta.client) return
+
+    const remainingMs = targetExpiresAt - Date.now()
+    if (remainingMs <= 0) {
+      markSessionExpired()
+      return
+    }
+
+    // Clamp to max safe 32-bit timer delay (~24.8 days)
+    const delayMs = Math.min(remainingMs, 2_147_483_647)
+    expiryTimer = setTimeout(() => {
+      expiryTimer = null
+      checkTokenExpiry()
+    }, delayMs)
+  }
+
   const isAuthenticated = computed(() => {
-    return Boolean(user.value && accessToken.value && Date.now() < expiresAt.value)
+    return Boolean(user.value && accessToken.value && expiresAt.value > 0 && !needsReauth.value)
   })
 
   const hasValidClientId = computed(() => {
@@ -57,8 +83,29 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  /**
+   * Proactively checks whether the active access token has expired and updates reactive state.
+   * Returns `true` if a valid non-expired session is active, `false` otherwise.
+   */
+  function checkTokenExpiry(): boolean {
+    if (!accessToken.value || !expiresAt.value) {
+      return false
+    }
+
+    if (Date.now() >= expiresAt.value) {
+      markSessionExpired()
+      return false
+    }
+
+    return true
+  }
+
   function restoreSession() {
-    if (!import.meta.client || isHydrated.value) return
+    if (!import.meta.client) return
+    if (isHydrated.value) {
+      checkTokenExpiry()
+      return
+    }
     isHydrated.value = true
 
     try {
@@ -77,6 +124,7 @@ export const useAuthStore = defineStore('auth', () => {
         expiresAt.value = 0
         needsReauth.value = true
         clearPersistedSession()
+        clearExpiryTimer()
         return
       }
 
@@ -84,6 +132,7 @@ export const useAuthStore = defineStore('auth', () => {
       expiresAt.value = parsed.expiresAt
       user.value = parsed.user
       needsReauth.value = false
+      scheduleExpiryTimer(parsed.expiresAt)
     }
     catch {
       clearPersistedSession()
@@ -114,6 +163,7 @@ export const useAuthStore = defineStore('auth', () => {
         expiresAt: tokenResult.expiresAt,
         user: profile,
       })
+      scheduleExpiryTimer(tokenResult.expiresAt)
 
       return true
     }
@@ -131,42 +181,8 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  async function handleImplicitCallback(hash: string): Promise<boolean> {
-    isLoading.value = true
-    errorCode.value = null
-
-    try {
-      const tokenResult = parseImplicitCallbackHash(hash)
-      if (!tokenResult) {
-        errorCode.value = 'generic'
-        return false
-      }
-
-      const profile = await fetchGoogleUserProfile(tokenResult.accessToken)
-      accessToken.value = tokenResult.accessToken
-      expiresAt.value = tokenResult.expiresAt
-      user.value = profile
-      needsReauth.value = false
-      isHydrated.value = true
-
-      persistSession({
-        accessToken: tokenResult.accessToken,
-        expiresAt: tokenResult.expiresAt,
-        user: profile,
-      })
-
-      return true
-    }
-    catch (err) {
-      errorCode.value = err instanceof GoogleAuthError ? err.code : 'generic'
-      return false
-    }
-    finally {
-      isLoading.value = false
-    }
-  }
-
   function markSessionExpired() {
+    clearExpiryTimer()
     accessToken.value = null
     expiresAt.value = 0
     needsReauth.value = true
@@ -174,6 +190,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function logout() {
+    clearExpiryTimer()
     const currentToken = accessToken.value
     const currentSub = user.value?.sub
 
@@ -202,9 +219,9 @@ export const useAuthStore = defineStore('auth', () => {
     errorCode,
     isAuthenticated,
     hasValidClientId,
+    checkTokenExpiry,
     restoreSession,
     signInWithGoogle,
-    handleImplicitCallback,
     markSessionExpired,
     logout,
   }

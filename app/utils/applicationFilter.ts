@@ -145,24 +145,36 @@ export function sanitizeExternalUrl(rawUrl?: string): string | null {
   }
 }
 
+function matchesDomain(host: string, domain: string): boolean {
+  return host === domain || host.endsWith(`.${domain}`)
+}
+
+function matchesDomainLabel(host: string, label: string): boolean {
+  const parts = host.split('.')
+  // Match `<label>.<tld>` or `sub.<label>.<tld>` / `sub.<label>.co.<tld>`
+  return parts.length >= 2 && (parts[parts.length - 2] === label || parts[parts.length - 3] === label)
+}
+
 export function inferPlatformFromUrl(rawUrl: string): JobPlatform | null {
   const safe = sanitizeExternalUrl(rawUrl)
   if (!safe) return null
 
   try {
     const host = new URL(safe).hostname.toLowerCase().replace(/^www\./, '')
-    if (host.includes('linkedin.com')) return 'linkedin'
-    if (host.includes('glints.com')) return 'glints'
-    if (host.includes('jobstreet.') || host.includes('seek.com')) return 'jobstreet'
-    if (host.includes('indeed.')) return 'indeed'
-    if (host.includes('instagram.com')) return 'instagram'
+    if (matchesDomain(host, 'linkedin.com')) return 'linkedin'
+    if (matchesDomain(host, 'glints.com')) return 'glints'
+    if (matchesDomainLabel(host, 'jobstreet') || matchesDomain(host, 'seek.com') || matchesDomainLabel(host, 'seek')) {
+      return 'jobstreet'
+    }
+    if (matchesDomainLabel(host, 'indeed')) return 'indeed'
+    if (matchesDomain(host, 'instagram.com')) return 'instagram'
     if (
-      host.includes('greenhouse.io')
-      || host.includes('lever.co')
-      || host.includes('workable.com')
-      || host.includes('ashbyhq.com')
-      || host.includes('careers.')
-      || host.includes('jobs.')
+      matchesDomain(host, 'greenhouse.io')
+      || matchesDomain(host, 'lever.co')
+      || matchesDomain(host, 'workable.com')
+      || matchesDomain(host, 'ashbyhq.com')
+      || host.startsWith('careers.')
+      || host.startsWith('jobs.')
     ) {
       return 'custom'
     }

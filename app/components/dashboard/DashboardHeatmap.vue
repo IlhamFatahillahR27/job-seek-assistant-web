@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ArrowUpRight, CalendarDays, X } from 'lucide-vue-next'
-import { getLocalDateString } from '~/utils/applicationMerge'
 import {
   buildHeatmapGrid,
   formatLocalDate,
@@ -30,7 +29,7 @@ const { t, locale } = useI18n()
 const scrollContainer = ref<HTMLElement | null>(null)
 const hoveredCell = ref<HeatmapCell | null>(null)
 
-const todayLocal = computed(() => getLocalDateString())
+const todayLocal = useTodayLocal()
 
 const grid = computed(() =>
   buildHeatmapGrid(props.dailyCounts, props.period, todayLocal.value),

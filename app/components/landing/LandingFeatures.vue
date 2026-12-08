@@ -60,7 +60,7 @@ const heatTone = (lvl: number) => {
             <!-- Inline visual micro-card -->
             <div class="shrink-0 rounded-2xl border border-indigo-200/70 bg-white/95 p-3.5 shadow-sm dark:border-slate-800 dark:bg-gray-950/90 sm:w-44">
               <div class="flex items-center justify-between text-xs font-bold">
-                <span class="text-slate-500">Score</span>
+                <span class="text-slate-500">{{ t('landing.features.badges.score') }}</span>
                 <span class="text-emerald-600 dark:text-emerald-400">88% High</span>
               </div>
               <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
@@ -68,7 +68,7 @@ const heatTone = (lvl: number) => {
               </div>
               <p class="mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                 <CheckCircle2 class="h-3.5 w-3.5" />
-                CV Grounded
+                {{ t('landing.features.badges.cvGrounded') }}
               </p>
             </div>
           </div>

@@ -121,10 +121,7 @@ const handleChapterClick = (chapter: GuideChapter) => {
     </div>
 
     <!-- Main Layout: Player/Visual + Chapters -->
-    <div
-      class="grid grid-cols-1 gap-6 p-5 sm:p-6"
-      :class="variant === 'full' ? 'lg:grid-cols-12' : 'lg:grid-cols-12'"
-    >
+    <div class="grid grid-cols-1 gap-6 p-5 sm:p-6 lg:grid-cols-12">
       <!-- Left: Video Facade / Player OR Graceful Visual Step Preview -->
       <div :class="variant === 'full' ? 'lg:col-span-7' : 'lg:col-span-6'">
         <!-- Case A: Video URL is configured in .env -->
@@ -173,8 +170,8 @@ const handleChapterClick = (chapter: GuideChapter) => {
             :key="youtubeIframeSrc"
             :src="youtubeIframeSrc"
             :title="t('guide.video.title')"
-            class="h-full w-full"
-            frameborder="0"
+            class="h-full w-full border-0"
+            referrerpolicy="strict-origin-when-cross-origin"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowfullscreen
           />

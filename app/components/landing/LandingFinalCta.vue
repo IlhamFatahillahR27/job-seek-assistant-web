@@ -32,13 +32,24 @@ const authStore = useAuthStore()
               <span>{{ t('landing.finalCta.primary') }}</span>
               <ExternalLink class="h-4 w-4" />
             </a>
-            <NuxtLink
-              :to="authStore.isAuthenticated ? localePath('/dashboard') : localePath('/login')"
-              class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20 sm:w-auto"
-            >
-              <span>{{ authStore.isAuthenticated ? t('common.openDashboard') : t('landing.finalCta.secondary') }}</span>
-              <ArrowRight class="h-4 w-4" />
-            </NuxtLink>
+            <ClientOnly>
+              <NuxtLink
+                :to="authStore.isAuthenticated ? localePath('/dashboard') : localePath('/login')"
+                class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20 sm:w-auto"
+              >
+                <span>{{ authStore.isAuthenticated ? t('common.openDashboard') : t('landing.finalCta.secondary') }}</span>
+                <ArrowRight class="h-4 w-4" />
+              </NuxtLink>
+              <template #fallback>
+                <NuxtLink
+                  :to="localePath('/login')"
+                  class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20 sm:w-auto"
+                >
+                  <span>{{ t('landing.finalCta.secondary') }}</span>
+                  <ArrowRight class="h-4 w-4" />
+                </NuxtLink>
+              </template>
+            </ClientOnly>
           </div>
         </div>
       </div>

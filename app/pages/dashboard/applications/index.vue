@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import {
-  AlertTriangle,
-  CloudOff,
   ExternalLink,
   FolderSync,
   Plus,
@@ -19,7 +17,6 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const config = useRuntimeConfig()
-const authStore = useAuthStore()
 const applicationsStore = useApplicationsStore()
 
 useSeoMeta({
@@ -73,24 +70,6 @@ watch(() => route.query.date, () => {
   }
 })
 
-const handleOnline = async () => {
-  applicationsStore.updateOnlineState()
-  if (authStore.isAuthenticated) {
-    await applicationsStore.syncNow()
-  }
-}
-
-const handleOffline = () => {
-  applicationsStore.updateOnlineState()
-}
-
-const handleReauth = async () => {
-  const ok = await authStore.signInWithGoogle({ prompt: '' })
-  if (ok) {
-    await applicationsStore.syncNow()
-  }
-}
-
 const openCreateModal = () => {
   editingRecord.value = null
   isFormModalOpen.value = true
@@ -110,14 +89,14 @@ const handleFormSubmit = async (payload: ManualApplicationInput) => {
   isSubmittingForm.value = true
   try {
     if (editingRecord.value) {
-      const ok = await applicationsStore.updateApplicationDetails(editingRecord.value.id, payload)
-      if (ok) {
+      const result = await applicationsStore.updateApplicationDetails(editingRecord.value.id, payload)
+      if (result.savedLocally) {
         closeFormModal()
       }
     }
     else {
-      const created = await applicationsStore.createManualApplication(payload)
-      if (created) {
+      const result = await applicationsStore.createManualApplication(payload)
+      if (result.savedLocally) {
         closeFormModal()
       }
     }
@@ -144,17 +123,17 @@ const handleDrawerStatusChange = async (status: ApplicationStatus) => {
   await handleInlineStatusChange({ id: selectedRecord.value.id, status })
 }
 
-const handleDrawerSaveNotes = async (notes: string) => {
-  if (!selectedRecord.value) return
-  await applicationsStore.updateApplicationNotes(selectedRecord.value.id, notes)
+const handleDrawerSaveNotes = async (recordId: string, notes: string): Promise<boolean> => {
+  const result = await applicationsStore.updateApplicationNotes(recordId, notes)
+  return result.savedLocally
 }
 
 const handleDrawerDelete = async () => {
   if (!selectedRecord.value) return
   isDeletingRecord.value = true
   try {
-    const ok = await applicationsStore.softDeleteApplication(selectedRecord.value.id)
-    if (ok) {
+    const result = await applicationsStore.softDeleteApplication(selectedRecord.value.id)
+    if (result.savedLocally) {
       selectedRecordId.value = null
     }
   }
@@ -164,56 +143,14 @@ const handleDrawerDelete = async () => {
 }
 
 onMounted(async () => {
-  window.addEventListener('online', handleOnline)
-  window.addEventListener('offline', handleOffline)
-  if (applicationsStore.allActiveRecords.length === 0) {
+  if (!applicationsStore.hasHydrated) {
     await applicationsStore.hydrateAndSync()
   }
-})
-
-onBeforeUnmount(() => {
-  window.removeEventListener('online', handleOnline)
-  window.removeEventListener('offline', handleOffline)
 })
 </script>
 
 <template>
   <div class="space-y-5">
-    <!-- Offline Banner -->
-    <div
-      v-if="applicationsStore.isOffline"
-      role="status"
-      class="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200"
-    >
-      <CloudOff class="mt-0.5 h-5 w-5 shrink-0" />
-      <div>
-        <p class="font-bold">{{ t('dashboard.offline.title') }}</p>
-        <p class="mt-0.5 text-xs leading-relaxed">{{ t('dashboard.offline.description') }}</p>
-      </div>
-    </div>
-
-    <!-- Re-auth Banner -->
-    <div
-      v-if="authStore.needsReauth"
-      role="alert"
-      class="flex flex-col justify-between gap-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200 sm:flex-row sm:items-center"
-    >
-      <div class="flex items-start gap-3">
-        <AlertTriangle class="mt-0.5 h-5 w-5 shrink-0" />
-        <div>
-          <p class="font-bold">{{ t('dashboard.reauth.title') }}</p>
-          <p class="mt-0.5 text-xs leading-relaxed">{{ t('dashboard.reauth.description') }}</p>
-        </div>
-      </div>
-      <button
-        type="button"
-        class="inline-flex shrink-0 items-center justify-center rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700"
-        @click="handleReauth"
-      >
-        {{ t('dashboard.reauth.action') }}
-      </button>
-    </div>
-
     <!-- Empty State -->
     <section
       v-if="isEmptyState"
@@ -266,9 +203,10 @@ onBeforeUnmount(() => {
       :record="selectedRecord"
       :is-saving-status="Boolean(selectedRecord && updatingStatusIds[selectedRecord.id])"
       :is-deleting="isDeletingRecord"
+      :disable-escape="isFormModalOpen"
+      :save-notes-handler="handleDrawerSaveNotes"
       @close="selectedRecordId = null"
       @status-change="handleDrawerStatusChange"
-      @save-notes="handleDrawerSaveNotes"
       @edit="selectedRecord && openEditModal(selectedRecord)"
       @delete="handleDrawerDelete"
     />

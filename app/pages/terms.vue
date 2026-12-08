@@ -10,7 +10,10 @@ useSeoMeta({
   ogTitle: () => t('legal.terms.metaTitle'),
   description: () => t('legal.terms.metaDescription'),
   ogDescription: () => t('legal.terms.metaDescription'),
-  ogImage: () => `${config.public.siteUrl}/og-image.svg`,
+  ogImage: () => `${config.public.siteUrl}/og-image.png`,
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogImageType: 'image/png',
   ogType: 'article',
 })
 </script>

@@ -19,6 +19,13 @@ useSeoMeta({
 const failedMessage = ref<string | null>(null)
 
 onMounted(async () => {
+  // Capture and immediately strip any URL fragment before executing async work
+  // to avoid leaving sensitive tokens in the browser address bar or history.
+  const rawHash = window.location.hash
+  if (rawHash) {
+    window.history.replaceState(null, '', window.location.pathname)
+  }
+
   const oauthError = typeof route.query.error === 'string' ? route.query.error : null
   if (oauthError) {
     failedMessage.value = oauthError === 'access_denied'
@@ -27,19 +34,14 @@ onMounted(async () => {
     return
   }
 
-  if (window.location.hash && window.location.hash.includes('access_token=')) {
-    const ok = await authStore.handleImplicitCallback(window.location.hash)
-    // Remove token fragment from address bar immediately
-    window.history.replaceState(null, '', window.location.pathname)
-    if (ok) {
-      await router.replace(localePath('/dashboard'))
-      return
-    }
+  // Reject unverified implicit hash token injection (sign-in exclusively uses GIS Token Client popup)
+  if (rawHash && /(?:^#|&)access_token=/.test(rawHash)) {
     failedMessage.value = t('auth.errors.generic')
     return
   }
 
   authStore.restoreSession()
+  authStore.checkTokenExpiry()
   if (authStore.isAuthenticated) {
     await router.replace(localePath('/dashboard'))
   }

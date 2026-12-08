@@ -80,13 +80,17 @@ export function buildHeatmapGrid(
   period: HeatmapPeriod = 'rolling_12m',
   todayLocal: string = getLocalDateString(),
 ): HeatmapGridData {
-  const endDate = period === 'rolling_12m'
-    ? todayLocal
-    : `${period}-12-31`
+  const safeYear = typeof period === 'number'
+    ? (Number.isInteger(period) && period >= 1970 && period <= 2100 ? period : new Date().getFullYear())
+    : null
 
-  const startDate = period === 'rolling_12m'
+  const endDate = safeYear === null
+    ? todayLocal
+    : `${safeYear}-12-31`
+
+  const startDate = safeYear === null
     ? addLocalDays(todayLocal, -364)
-    : `${period}-01-01`
+    : `${safeYear}-01-01`
 
   const startParsed = parseLocalDate(startDate) ?? new Date()
   const endParsed = parseLocalDate(endDate) ?? new Date()
@@ -104,7 +108,7 @@ export function buildHeatmapGrid(
   let weekIndex = 0
   let lastSeenMonthKey = ''
 
-  while (cursor <= gridEnd) {
+  while (cursor <= gridEnd && weekIndex < 60) {
     const week: HeatmapCell[] = []
     let firstInRangeCellForWeek: HeatmapCell | null = null
     let firstOfMonthCell: HeatmapCell | null = null
