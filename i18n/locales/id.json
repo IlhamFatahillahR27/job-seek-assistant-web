@@ -190,30 +190,70 @@
     },
     "screenshots": {
       "eyebrow": "Tampilan Produk",
-      "title": "Bersih & Fokus Tanpa Mengganggu Tab",
-      "subtitle": "Side Panel Extension dan Web Dashboard yang saling tersinkronisasi.",
+      "title": "Lihat Cara Kerjanya Secara Nyata",
+      "subtitle": "Cuplikan pilihan dari Side Panel Extension dan Web Dashboard yang saling tersinkronisasi.",
       "zoomHint": "Perbesar",
-      "placeholderBadge": "Pratinjau UI • Screenshot HD final di rilis penuh",
+      "prevImage": "Tangkapan layar sebelumnya",
+      "nextImage": "Tangkapan layar berikutnya",
+      "clickToZoom": "Klik mockup untuk melihat resolusi penuh",
       "tabs": {
+        "instagram": {
+          "label": "Vision AI Poster",
+          "badge": "Multimodal Vision AI",
+          "title": "Ekstrak Poster Loker Instagram dalam Sekali Klik",
+          "description": "Buka postingan poster lowongan di Instagram dan biarkan Side Panel membaca gambar poster, menangkap posisi, perusahaan, kualifikasi, hingga alamat email rekruter secara otomatis.",
+          "address": "instagram.com/p/lowongan-programmer",
+          "caption": "Instagram Job Poster + Extension Side Panel",
+          "highlights": {
+            "h1": "Membaca teks langsung dari gambar poster (Multimodal Vision)",
+            "h2": "Deteksi otomatis email rekruter untuk kirim lamaran Gmail",
+            "h3": "Berjalan di Side Panel tanpa menutupi konten lowongan"
+          }
+        },
         "analysis": {
           "label": "Analisa AI",
-          "title": "Side Panel — Analisa Kecocokan AI",
-          "description": "Skor 0–100%, bukti kutipan CV, missing skills, dan poin interview dalam satu panel."
+          "badge": "Zero-Hallucination Guardrail",
+          "title": "Skor Kecocokan CV Berbasis Bukti Nyata",
+          "description": "Bandingkan kualifikasi lowongan terhadap CV asli Anda. Setiap skill yang cocok disertai kutipan langsung dari CV, lengkap dengan celah kualifikasi dan poin unggulan wawancara.",
+          "highlights": {
+            "h1": "Skor kecocokan 0–100% dengan kutipan bukti nyata dari CV",
+            "h2": "Peta Skill Gaps (Wajib vs Nilai Tambah) + saran mitigasi",
+            "h3": "Satu klik buat draf email atau tandai Applied ke Dashboard"
+          },
+          "panels": {
+            "score": "Skor Match & Matched Skills",
+            "gaps": "Skill Gaps & Poin Wawancara"
+          }
         },
         "email": {
           "label": "Email & Gmail",
-          "title": "Side Panel — Email Multi-Tone & Gmail",
-          "description": "Pilih gaya bahasa ID/EN, lampirkan PDF CV dari Drive, dan auto-log sebagai Applied."
-        },
-        "instagram": {
-          "label": "Poster Instagram",
-          "title": "Side Panel — Poster Loker Instagram (Vision AI)",
-          "description": "Baca teks caption dan gambar poster sekaligus deteksi email rekruter otomatis."
+          "badge": "Multi-Tone & Direct Gmail",
+          "title": "Buat Email Personal, Lampirkan CV & Auto-Log",
+          "description": "Pilih bahasa dan gaya komunikasi, periksa peringatan Runtime Guardrail anti-halusinasi, sempurnakan dengan instruksi AI, lalu simpan draft atau kirim langsung via Gmail dengan lampiran PDF CV.",
+          "highlights": {
+            "h1": "3 gaya komunikasi (Formal, Impact, Concise) dalam ID/EN/Auto",
+            "h2": "Lampiran PDF CV otomatis dari Google Drive + AI Refinement",
+            "h3": "Runtime Guardrail mencegah klaim skill di luar CV Anda"
+          },
+          "panels": {
+            "composer": "Komposer Email & Lampiran CV",
+            "guardrail": "Tone, Status Draft & Guardrail"
+          }
         },
         "dashboard": {
           "label": "Web Dashboard",
-          "title": "Web Dashboard — Heatmap 1 Tahun & Riwayat",
-          "description": "Pantau aktivitas setahun penuh sesuai timezone lokal, streak, dan riwayat analisa."
+          "badge": "Google Drive appDataFolder",
+          "title": "Pantau Konsistensi & Progres Lamaran Setahun Penuh",
+          "description": "Seluruh lamaran yang ditandai Applied dari Extension langsung tersinkronisasi ke Web Dashboard pribadi Anda — lengkap dengan Heatmap 1 Tahun, Streak, filter skor AI, dan status pipeline.",
+          "highlights": {
+            "h1": "Kalender Heatmap 1 Tahun akurat sesuai timezone lokal",
+            "h2": "Kartu KPI, Current/Longest Streak & rata-rata AI Match Score",
+            "h3": "Filter riwayat cepat berdasarkan platform, skor AI, dan status"
+          },
+          "views": {
+            "overview": "Overview • Heatmap 1 Tahun",
+            "history": "Riwayat & Status Pipeline"
+          }
         }
       }
     },

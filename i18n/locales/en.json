@@ -190,30 +190,70 @@
     },
     "screenshots": {
       "eyebrow": "Product Showcase",
-      "title": "Clean Design Without Tab Clutter",
-      "subtitle": "Side Panel Extension and Web Dashboard synced in real time.",
+      "title": "See the Ecosystem in Action",
+      "subtitle": "Curated views of the Browser Side Panel Extension and synced Web Dashboard.",
       "zoomHint": "Zoom",
-      "placeholderBadge": "UI Preview • Final HD screenshots on full release",
+      "prevImage": "Previous screenshot",
+      "nextImage": "Next screenshot",
+      "clickToZoom": "Click mockup to inspect full resolution",
       "tabs": {
+        "instagram": {
+          "label": "Vision AI Flyers",
+          "badge": "Multimodal Vision AI",
+          "title": "Extract Instagram Job Flyers in One Click",
+          "description": "Open any hiring poster on Instagram and let the Side Panel read the artwork, capture role details, requirements, and automatically detect the recruiter's email address.",
+          "address": "instagram.com/p/hiring-programmer",
+          "caption": "Instagram Job Poster + Extension Side Panel",
+          "highlights": {
+            "h1": "Reads text directly from job poster images (Multimodal Vision)",
+            "h2": "Automatically detects recruiter email for direct Gmail dispatch",
+            "h3": "Lives neatly in the Side Panel without blocking the job post"
+          }
+        },
         "analysis": {
           "label": "AI Analysis",
-          "title": "Side Panel — AI Match Analysis",
-          "description": "0–100% match score, CV evidence quotes, skill gaps, and interview pointers in one panel."
+          "badge": "Zero-Hallucination Guardrail",
+          "title": "Evidence-Backed CV Match Breakdown",
+          "description": "Evaluate every job against your real CV. Matched skills include exact quotes from your resume, paired with prioritized skill gaps and tailored interview talking points.",
+          "highlights": {
+            "h1": "0–100% match score backed by verbatim CV evidence snippets",
+            "h2": "Prioritized Skill Gaps (Required vs Plus) with mitigation tips",
+            "h3": "Jump straight to email drafting or mark Applied to Dashboard"
+          },
+          "panels": {
+            "score": "Match Score & Matched Skills",
+            "gaps": "Skill Gaps & Interview Highlights"
+          }
         },
         "email": {
           "label": "Email & Gmail",
-          "title": "Side Panel — Multi-Tone Email & Gmail",
-          "description": "Switch tones in EN/ID, attach your Drive PDF CV, and auto-log as Applied on send."
-        },
-        "instagram": {
-          "label": "Instagram Flyers",
-          "title": "Side Panel — Instagram Job Poster (Vision AI)",
-          "description": "Extracts both captions and flyer artwork while detecting recruiter emails automatically."
+          "badge": "Multi-Tone & Direct Gmail",
+          "title": "Draft Tailored Emails, Attach CV & Auto-Log",
+          "description": "Pick your language and tone, review anti-hallucination Runtime Guardrail checks, refine with natural AI prompts, and save to Gmail Drafts or send with your Drive PDF CV attached.",
+          "highlights": {
+            "h1": "3 communication tones (Formal, Impact, Concise) in EN/ID/Auto",
+            "h2": "Automatic PDF CV attachment from Google Drive + AI Refinement",
+            "h3": "Runtime Guardrail catches claims missing from your actual CV"
+          },
+          "panels": {
+            "composer": "Email Composer & PDF CV Attachment",
+            "guardrail": "Tone Selector, Draft Status & Guardrail"
+          }
         },
         "dashboard": {
           "label": "Web Dashboard",
-          "title": "Web Dashboard — 1-Year Heatmap & History",
-          "description": "Track a full year in your local timezone, monitor streaks, and revisit AI breakdowns."
+          "badge": "Google Drive appDataFolder",
+          "title": "Track Consistency & Pipeline Across the Entire Year",
+          "description": "Every application logged from the Extension syncs into your private Web Dashboard — complete with a 1-Year Heatmap, streak tracking, AI match filters, and inline status updates.",
+          "highlights": {
+            "h1": "1-Year Activity Heatmap accurately aligned to your local timezone",
+            "h2": "KPI cards, Current/Longest Streak & Average AI Match Score",
+            "h3": "Instant search & filtering by platform, AI score, and status"
+          },
+          "views": {
+            "overview": "Overview • 1-Year Heatmap",
+            "history": "History & Pipeline Status"
+          }
         }
       }
     },
