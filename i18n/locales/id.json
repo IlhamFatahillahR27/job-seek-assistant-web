@@ -390,8 +390,12 @@
     "metaTitle": "Dashboard — Job Seek Assistant",
     "nav": {
       "overview": "Ringkasan",
+      "applications": "Riwayat",
       "guide": "Panduan",
       "settings": "Pengaturan"
+    },
+    "applications": {
+      "metaTitle": "Riwayat Lamaran — Job Seek Assistant Dashboard"
     },
     "actions": {
       "addManual": "Tambah Lamaran",
@@ -411,7 +415,7 @@
       "steps": {
         "nav": {
           "title": "Navigasi Dashboard",
-          "description": "Pindah cepat antara halaman Ringkasan untuk melacak lamaran dan Pengaturan untuk mengelola akun, bahasa, tema, serta diagnostik sync."
+          "description": "Pindah cepat antara Ringkasan (KPI & Heatmap), Riwayat (daftar lamaran, filter & detail Analisa AI), dan Pengaturan akun."
         },
         "sync": {
           "title": "Sinkronisasi Google Drive",
@@ -431,7 +435,7 @@
         },
         "heatmap": {
           "title": "Kalender Heatmap 1 Tahun",
-          "description": "Arahkan kursor untuk melihat jumlah lamaran harian, ganti rentang 12 bulan/tahun, dan klik kotak tanggal mana pun untuk memfilter tabel riwayat di bawahnya."
+          "description": "Arahkan kursor untuk melihat jumlah lamaran harian, ganti rentang 12 bulan/tahun, dan klik kotak tanggal mana pun untuk langsung membuka daftar lamaran pada tanggal tersebut di menu Riwayat."
         },
         "history": {
           "title": "Riwayat Lamaran & Detail Analisa AI",
@@ -503,6 +507,7 @@
       "rolling12m": "12 Bulan Terakhir",
       "periodSelector": "Pilih periode heatmap",
       "selectedDateChip": "Tanggal: {date}",
+      "viewDateHistory": "Lihat Riwayat {date}",
       "days": {
         "mon": "Sen",
         "wed": "Rab",
@@ -511,7 +516,7 @@
       "tooltipZero": "Tidak ada lamaran pada {date}",
       "tooltipOne": "1 lamaran pada {date}",
       "tooltipMany": "{count} lamaran pada {date}",
-      "clickHint": "Klik kotak tanggal untuk memfilter daftar riwayat lamaran.",
+      "clickHint": "Klik kotak tanggal untuk melihat detail atau membuka riwayat lamaran di tanggal tersebut.",
       "less": "Sedikit",
       "more": "Banyak",
       "level0": "0 lamaran",
@@ -590,6 +595,7 @@
       "metaTitle": "Detail Lamaran — Job Seek Assistant",
       "drawerTitle": "Detail Lamaran",
       "backToDashboard": "Kembali ke Dashboard",
+      "backToHistory": "Kembali ke Riwayat Lamaran",
       "notFoundTitle": "Lamaran Tidak Ditemukan",
       "notFoundDescription": "Catatan lamaran mungkin telah dihapus atau belum tersinkronisasi.",
       "statusLabel": "Status",

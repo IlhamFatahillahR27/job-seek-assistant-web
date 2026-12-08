@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CalendarDays, X } from 'lucide-vue-next'
+import { ArrowUpRight, CalendarDays, X } from 'lucide-vue-next'
 import { getLocalDateString } from '~/utils/applicationMerge'
 import {
   buildHeatmapGrid,
@@ -10,12 +10,15 @@ import {
   type HeatmapPeriod,
 } from '~/utils/heatmap'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   dailyCounts: Record<string, number>
   availableYears: number[]
   period: HeatmapPeriod
   selectedDate: string | null
-}>()
+  historyBasePath?: string
+}>(), {
+  historyBasePath: undefined,
+})
 
 const emit = defineEmits<{
   'update:period': [value: HeatmapPeriod]
@@ -32,6 +35,10 @@ const todayLocal = computed(() => getLocalDateString())
 const grid = computed(() =>
   buildHeatmapGrid(props.dailyCounts, props.period, todayLocal.value),
 )
+
+const weekGridStyle = computed(() => ({
+  gridTemplateColumns: `repeat(${grid.value.weeks.length}, minmax(0, 1fr))`,
+}))
 
 const periodOptions = computed<Array<{ value: string; label: string }>>(() => {
   const currentYear = Number.parseInt(todayLocal.value.slice(0, 4), 10)
@@ -165,15 +172,25 @@ watch(() => props.period, () => {
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button
-          v-if="selectedDate"
-          type="button"
-          class="inline-flex h-8 items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300"
-          @click="emit('update:selectedDate', null)"
-        >
-          <span>{{ t('dashboard.heatmap.selectedDateChip', { date: formatLocalDate(selectedDate, locale, 'medium') }) }}</span>
-          <X class="h-3.5 w-3.5" />
-        </button>
+        <template v-if="selectedDate">
+          <NuxtLink
+            v-if="historyBasePath"
+            :to="{ path: historyBasePath, query: { date: selectedDate } }"
+            class="inline-flex h-8 items-center gap-1 rounded-full bg-indigo-600 px-3 text-xs font-semibold text-white transition-colors hover:bg-indigo-700"
+          >
+            <span>{{ t('dashboard.heatmap.viewDateHistory', { date: formatLocalDate(selectedDate, locale, 'short') }) }}</span>
+            <ArrowUpRight class="h-3.5 w-3.5" />
+          </NuxtLink>
+
+          <button
+            type="button"
+            class="inline-flex h-8 items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300"
+            @click="emit('update:selectedDate', null)"
+          >
+            <span>{{ t('dashboard.heatmap.selectedDateChip', { date: formatLocalDate(selectedDate, locale, 'medium') }) }}</span>
+            <X class="h-3.5 w-3.5" />
+          </button>
+        </template>
 
         <select
           :value="String(period)"
@@ -192,21 +209,21 @@ watch(() => props.period, () => {
       </div>
     </div>
 
-    <!-- Scrollable Heatmap Grid (auto-scrolls right on mobile) -->
+    <!-- Full-Width Edge-to-Edge Heatmap Grid (scrollable on small mobile viewports) -->
     <div
       ref="scrollContainer"
-      class="mt-5 overflow-x-auto pb-2"
+      class="mt-4 overflow-x-auto pb-1.5"
       @mouseleave="hoveredCell = null"
     >
-      <div class="inline-flex min-w-max flex-col gap-1.5">
-        <!-- Month Labels Row -->
+      <div class="flex w-full min-w-[700px] flex-col gap-1.5">
+        <!-- Month Labels Row (exact same column tracks as week columns) -->
         <div class="flex items-center gap-2">
           <div class="w-8 shrink-0" aria-hidden="true" />
-          <div class="flex gap-[3px]">
+          <div class="grid flex-1 gap-[3px]" :style="weekGridStyle">
             <div
               v-for="(_, weekIdx) in grid.weeks"
               :key="`m-${weekIdx}`"
-              class="relative h-4 w-[13px] text-[10px] font-medium text-slate-500 dark:text-slate-400"
+              class="relative h-4 text-[10px] font-medium text-slate-500 dark:text-slate-400"
             >
               <span
                 v-if="monthHeaderMap.has(weekIdx)"
@@ -218,21 +235,26 @@ watch(() => props.period, () => {
           </div>
         </div>
 
-        <!-- Day Labels + 52-53 Week Columns -->
-        <div class="flex items-start gap-2">
-          <!-- Weekday Labels -->
+        <!-- Day Labels + 52-53 Full-Width Week Columns -->
+        <div class="flex items-stretch gap-2">
+          <!-- Weekday Labels aligned to the 7 dynamic square rows -->
           <div class="grid w-8 shrink-0 grid-rows-7 gap-[3px] text-right text-[10px] font-medium text-slate-500 dark:text-slate-400">
             <span
               v-for="(label, idx) in dayRowLabels"
               :key="idx"
-              class="flex h-[13px] items-center justify-end pr-1 leading-none"
+              class="flex items-center justify-end pr-1 leading-none"
             >
               {{ label }}
             </span>
           </div>
 
-          <!-- Week Columns -->
-          <div class="flex gap-[3px]" role="grid" :aria-label="t('dashboard.heatmap.title')">
+          <!-- Week Columns spanning 100% width -->
+          <div
+            class="grid flex-1 gap-[3px]"
+            :style="weekGridStyle"
+            role="grid"
+            :aria-label="t('dashboard.heatmap.title')"
+          >
             <div
               v-for="(week, weekIdx) in grid.weeks"
               :key="`w-${weekIdx}`"
@@ -246,7 +268,7 @@ watch(() => props.period, () => {
                   :title="formatCellTooltip(cell)"
                   :aria-label="formatCellTooltip(cell)"
                   :aria-pressed="selectedDate === cell.date"
-                  class="h-[13px] w-[13px] rounded-[3px] transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  class="aspect-square w-full rounded-[3px] transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   :class="[
                     levelClass(cell.level),
                     selectedDate === cell.date
@@ -261,7 +283,7 @@ watch(() => props.period, () => {
                 <span
                   v-else
                   aria-hidden="true"
-                  class="h-[13px] w-[13px] rounded-[3px] bg-transparent"
+                  class="aspect-square w-full rounded-[3px] bg-transparent"
                 />
               </template>
             </div>

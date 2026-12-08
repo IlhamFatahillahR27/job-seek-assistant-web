@@ -71,7 +71,7 @@ const handleDelete = async () => {
   try {
     const ok = await applicationsStore.softDeleteApplication(record.value.id)
     if (ok) {
-      await router.push(localePath('/dashboard'))
+      await router.push(localePath('/dashboard/applications'))
     }
   }
   finally {
@@ -84,11 +84,11 @@ const handleDelete = async () => {
   <div class="space-y-6">
     <div>
       <NuxtLink
-        :to="localePath('/dashboard')"
+        :to="localePath('/dashboard/applications')"
         class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
       >
         <ArrowLeft class="h-4 w-4" />
-        <span>{{ t('dashboard.detail.backToDashboard') }}</span>
+        <span>{{ t('dashboard.detail.backToHistory') }}</span>
       </NuxtLink>
     </div>
 
@@ -126,11 +126,11 @@ const handleDelete = async () => {
         {{ t('dashboard.detail.notFoundDescription') }}
       </p>
       <NuxtLink
-        :to="localePath('/dashboard')"
+        :to="localePath('/dashboard/applications')"
         class="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
       >
         <ArrowLeft class="h-3.5 w-3.5" />
-        <span>{{ t('dashboard.detail.backToDashboard') }}</span>
+        <span>{{ t('dashboard.detail.backToHistory') }}</span>
       </NuxtLink>
     </div>
 

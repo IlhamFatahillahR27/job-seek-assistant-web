@@ -2,6 +2,7 @@
 import {
   Briefcase,
   CheckCircle2,
+  ClipboardList,
   Globe,
   LayoutDashboard,
   LogOut,
@@ -23,9 +24,11 @@ const applicationsStore = useApplicationsStore()
 const otherLocale = computed(() => (locale.value === 'id' ? 'en' : 'id'))
 const isSyncing = computed(() => applicationsStore.syncStatus === 'syncing')
 
-const isOverviewActive = computed(() => {
-  const base = localePath('/dashboard')
-  return route.path === base || route.path.startsWith(`${base}/applications`)
+const isOverviewActive = computed(() => route.path === localePath('/dashboard'))
+
+const isApplicationsActive = computed(() => {
+  const base = localePath('/dashboard/applications')
+  return route.path === base || route.path.startsWith(`${base}/`)
 })
 
 const isSettingsActive = computed(() => route.path === localePath('/dashboard/settings'))
@@ -66,6 +69,16 @@ const handleLogout = async () => {
             >
               <LayoutDashboard class="h-4 w-4 shrink-0" />
               <span class="hidden sm:inline">{{ t('dashboard.nav.overview') }}</span>
+            </NuxtLink>
+            <NuxtLink
+              :to="localePath('/dashboard/applications')"
+              class="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium leading-none transition-colors sm:px-3"
+              :class="isApplicationsActive
+                ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300'
+                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'"
+            >
+              <ClipboardList class="h-4 w-4 shrink-0" />
+              <span class="hidden sm:inline">{{ t('dashboard.nav.applications') }}</span>
             </NuxtLink>
             <NuxtLink
               :to="localePath('/dashboard/settings')"
@@ -138,7 +151,7 @@ const handleLogout = async () => {
       </div>
     </header>
 
-    <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+    <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6 lg:px-8">
       <slot />
     </main>
   </div>

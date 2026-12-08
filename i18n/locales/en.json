@@ -390,8 +390,12 @@
     "metaTitle": "Dashboard — Job Seek Assistant",
     "nav": {
       "overview": "Overview",
+      "applications": "History",
       "guide": "Guide",
       "settings": "Settings"
+    },
+    "applications": {
+      "metaTitle": "Application History — Job Seek Assistant Dashboard"
     },
     "actions": {
       "addManual": "Add Application",
@@ -411,7 +415,7 @@
       "steps": {
         "nav": {
           "title": "Dashboard Navigation",
-          "description": "Switch seamlessly between Overview to track applications and Settings to manage your account, theme, language, and sync diagnostics."
+          "description": "Switch effortlessly between Overview (KPIs & Heatmap), History (applications table, filters & AI analysis), and Settings."
         },
         "sync": {
           "title": "Google Drive Sync",
@@ -431,7 +435,7 @@
         },
         "heatmap": {
           "title": "1-Year Activity Heatmap",
-          "description": "Hover over squares to inspect daily counts, switch between Last 12 Months or calendar years, and click any date to filter the table below."
+          "description": "Hover squares to inspect daily counts, switch between Last 12 Months or calendar years, and click any date to jump straight to that day's applications in History."
         },
         "history": {
           "title": "Application History & AI Details",
@@ -503,6 +507,7 @@
       "rolling12m": "Last 12 Months",
       "periodSelector": "Select heatmap period",
       "selectedDateChip": "Date: {date}",
+      "viewDateHistory": "View {date} History",
       "days": {
         "mon": "Mon",
         "wed": "Wed",
@@ -511,7 +516,7 @@
       "tooltipZero": "No applications on {date}",
       "tooltipOne": "1 application on {date}",
       "tooltipMany": "{count} applications on {date}",
-      "clickHint": "Click any day square to filter your application history below.",
+      "clickHint": "Click any day square to inspect or open applications from that date in History.",
       "less": "Less",
       "more": "More",
       "level0": "0 applications",
@@ -590,6 +595,7 @@
       "metaTitle": "Application Detail — Job Seek Assistant",
       "drawerTitle": "Application Detail",
       "backToDashboard": "Back to Dashboard",
+      "backToHistory": "Back to Application History",
       "notFoundTitle": "Application Not Found",
       "notFoundDescription": "This record may have been deleted or has not finished syncing yet.",
       "statusLabel": "Status",

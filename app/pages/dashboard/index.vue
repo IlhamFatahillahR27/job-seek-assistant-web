@@ -10,7 +10,6 @@ import {
   Plus,
   RefreshCw,
 } from 'lucide-vue-next'
-import type { ApplicationStatus, JobApplicationRecord } from '../../../shared/types/application'
 import type { TourStepDefinition } from '~/components/dashboard/DashboardTour.vue'
 import type { ManualApplicationInput } from '~/stores/applications'
 import { getDefaultKpiPeriod, type KpiTimeframe } from '~/utils/dashboardMetrics'
@@ -22,6 +21,7 @@ definePageMeta({
 })
 
 const { t, locale } = useI18n()
+const localePath = useLocalePath()
 const config = useRuntimeConfig()
 const authStore = useAuthStore()
 const applicationsStore = useApplicationsStore()
@@ -36,12 +36,8 @@ const kpiPeriodValue = ref<string>(getDefaultKpiPeriod('monthly').value)
 const heatmapPeriod = ref<HeatmapPeriod>('rolling_12m')
 const selectedDate = ref<string | null>(null)
 
-const selectedRecordId = ref<string | null>(null)
 const isFormModalOpen = ref(false)
-const editingRecord = ref<JobApplicationRecord | null>(null)
 const isSubmittingForm = ref(false)
-const isDeletingRecord = ref(false)
-const updatingStatusIds = ref<Record<string, boolean>>({})
 const isTourOpen = ref(false)
 
 const tourSteps: TourStepDefinition[] = [
@@ -81,18 +77,7 @@ const tourSteps: TourStepDefinition[] = [
     titleKey: 'dashboard.tour.steps.heatmap.title',
     descriptionKey: 'dashboard.tour.steps.heatmap.description',
   },
-  {
-    id: 'history',
-    selector: '[data-tour="history-section"]',
-    titleKey: 'dashboard.tour.steps.history.title',
-    descriptionKey: 'dashboard.tour.steps.history.description',
-  },
 ]
-
-const selectedRecord = computed<JobApplicationRecord | null>(() => {
-  if (!selectedRecordId.value) return null
-  return applicationsStore.getRecordById(selectedRecordId.value) ?? null
-})
 
 const dailyCounts = computed<Record<string, number>>(() => {
   if (applicationsStore.summary?.dailyCounts) {
@@ -146,7 +131,7 @@ const syncBadgeLabel = computed(() => {
   }
 })
 
-// Keep daily KPI aligned when user clicks a specific date on the Heatmap while in daily KPI mode
+// Keep daily KPI aligned when user clicks a date on the Heatmap while in daily KPI mode
 watch(selectedDate, (nextDate) => {
   if (nextDate && kpiTimeframe.value === 'daily') {
     kpiPeriodValue.value = nextDate
@@ -171,75 +156,16 @@ const handleReauth = async () => {
   }
 }
 
-const openCreateModal = () => {
-  editingRecord.value = null
-  isFormModalOpen.value = true
-}
-
-const openEditModal = (record: JobApplicationRecord) => {
-  editingRecord.value = record
-  isFormModalOpen.value = true
-}
-
-const closeFormModal = () => {
-  isFormModalOpen.value = false
-  editingRecord.value = null
-}
-
 const handleFormSubmit = async (payload: ManualApplicationInput) => {
   isSubmittingForm.value = true
   try {
-    if (editingRecord.value) {
-      const ok = await applicationsStore.updateApplicationDetails(editingRecord.value.id, payload)
-      if (ok) {
-        closeFormModal()
-      }
-    }
-    else {
-      const created = await applicationsStore.createManualApplication(payload)
-      if (created) {
-        closeFormModal()
-      }
+    const created = await applicationsStore.createManualApplication(payload)
+    if (created) {
+      isFormModalOpen.value = false
     }
   }
   finally {
     isSubmittingForm.value = false
-  }
-}
-
-const handleInlineStatusChange = async (payload: { id: string; status: ApplicationStatus }) => {
-  updatingStatusIds.value = { ...updatingStatusIds.value, [payload.id]: true }
-  try {
-    await applicationsStore.updateApplicationStatus(payload.id, payload.status)
-  }
-  finally {
-    const next = { ...updatingStatusIds.value }
-    delete next[payload.id]
-    updatingStatusIds.value = next
-  }
-}
-
-const handleDrawerStatusChange = async (status: ApplicationStatus) => {
-  if (!selectedRecord.value) return
-  await handleInlineStatusChange({ id: selectedRecord.value.id, status })
-}
-
-const handleDrawerSaveNotes = async (notes: string) => {
-  if (!selectedRecord.value) return
-  await applicationsStore.updateApplicationNotes(selectedRecord.value.id, notes)
-}
-
-const handleDrawerDelete = async () => {
-  if (!selectedRecord.value) return
-  isDeletingRecord.value = true
-  try {
-    const ok = await applicationsStore.softDeleteApplication(selectedRecord.value.id)
-    if (ok) {
-      selectedRecordId.value = null
-    }
-  }
-  finally {
-    isDeletingRecord.value = false
   }
 }
 
@@ -256,12 +182,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-5">
     <!-- Offline Banner -->
     <div
       v-if="applicationsStore.isOffline"
       role="status"
-      class="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200"
+      class="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200"
     >
       <CloudOff class="mt-0.5 h-5 w-5 shrink-0" />
       <div>
@@ -274,7 +200,7 @@ onBeforeUnmount(() => {
     <div
       v-if="authStore.needsReauth"
       role="alert"
-      class="flex flex-col justify-between gap-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200 sm:flex-row sm:items-center"
+      class="flex flex-col justify-between gap-4 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200 sm:flex-row sm:items-center"
     >
       <div class="flex items-start gap-3">
         <AlertTriangle class="mt-0.5 h-5 w-5 shrink-0" />
@@ -292,21 +218,21 @@ onBeforeUnmount(() => {
       </button>
     </div>
 
-    <!-- Header & Primary Actions -->
-    <div class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-gray-900 sm:p-6 lg:flex-row lg:items-center">
-      <div class="flex items-center gap-4">
+    <!-- Compact Header & Primary Actions -->
+    <div class="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-xs dark:border-slate-800 dark:bg-gray-900 sm:flex-row sm:items-center sm:px-6">
+      <div class="flex items-center gap-3.5">
         <img
           v-if="authStore.user?.picture"
           :src="authStore.user.picture"
           :alt="authStore.user.name"
-          class="h-12 w-12 rounded-full ring-2 ring-indigo-100 dark:ring-indigo-900"
+          class="h-10 w-10 rounded-full ring-2 ring-indigo-100 dark:ring-indigo-900"
           referrerpolicy="no-referrer"
         >
         <div class="min-w-0">
-          <h1 class="truncate text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
+          <h1 class="truncate text-lg font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-xl">
             {{ t('dashboard.header.welcome', { name: authStore.user?.name || '' }) }}
           </h1>
-          <div class="mt-1 flex flex-wrap items-center gap-2 text-xs">
+          <div class="mt-0.5 flex flex-wrap items-center gap-2 text-xs">
             <span
               class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
               :class="applicationsStore.syncStatus === 'synced'
@@ -337,10 +263,10 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
+      <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          class="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 transition-colors hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-gray-950 dark:text-slate-200 dark:hover:border-indigo-600 dark:hover:text-indigo-300"
+          class="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 transition-colors hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-gray-950 dark:text-slate-200 dark:hover:border-indigo-600 dark:hover:text-indigo-300"
           @click="isTourOpen = true"
         >
           <Compass class="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
@@ -350,8 +276,8 @@ onBeforeUnmount(() => {
         <button
           type="button"
           data-tour="add-manual"
-          class="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white shadow-sm shadow-indigo-600/20 transition-colors hover:bg-indigo-700"
-          @click="openCreateModal"
+          class="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-sm shadow-indigo-600/20 transition-colors hover:bg-indigo-700"
+          @click="isFormModalOpen = true"
         >
           <Plus class="h-4 w-4" />
           <span>{{ t('dashboard.actions.addManual') }}</span>
@@ -363,7 +289,7 @@ onBeforeUnmount(() => {
     <section
       v-if="isEmptyState"
       data-tour="empty-onboarding"
-      class="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center dark:border-slate-700 dark:bg-gray-900 sm:p-10"
+      class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-700 dark:bg-gray-900 sm:p-10"
     >
       <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-400">
         <FolderSync class="h-6 w-6" />
@@ -388,7 +314,7 @@ onBeforeUnmount(() => {
         <button
           type="button"
           class="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-800 transition-colors hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-          @click="openCreateModal"
+          @click="isFormModalOpen = true"
         >
           <Plus class="h-4 w-4" />
           <span>{{ t('dashboard.actions.addManual') }}</span>
@@ -396,9 +322,8 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <!-- Active Dashboard Content: KPI Cards + 1-Year Heatmap + Application History -->
+    <!-- Single-Screen Overview Content: KPI Cards + Full-Width 1-Year Heatmap -->
     <template v-else>
-      <!-- KPI Cards with Harian / Bulanan / Tahunan Filter -->
       <div data-tour="kpi-section">
         <DashboardKpiCards
           v-model:timeframe="kpiTimeframe"
@@ -409,25 +334,13 @@ onBeforeUnmount(() => {
         />
       </div>
 
-      <!-- 1-Year Heatmap -->
       <div data-tour="heatmap-section">
         <DashboardHeatmap
           v-model:period="heatmapPeriod"
           v-model:selected-date="selectedDate"
           :daily-counts="dailyCounts"
           :available-years="applicationsStore.availableYears"
-        />
-      </div>
-
-      <!-- Applications History (Table Desktop / Cards Mobile) -->
-      <div data-tour="history-section">
-        <DashboardApplicationList
-          v-model:selected-date="selectedDate"
-          :records="applicationsStore.allActiveRecords"
-          :updating-ids="updatingStatusIds"
-          @select="selectedRecordId = $event.id"
-          @status-change="handleInlineStatusChange"
-          @add-manual="openCreateModal"
+          :history-base-path="localePath('/dashboard/applications')"
         />
       </div>
     </template>
@@ -439,25 +352,13 @@ onBeforeUnmount(() => {
       @close="isTourOpen = false"
     />
 
-    <!-- Slide-over Detail Drawer -->
-    <DashboardApplicationDetailDrawer
-      :record="selectedRecord"
-      :is-saving-status="Boolean(selectedRecord && updatingStatusIds[selectedRecord.id])"
-      :is-deleting="isDeletingRecord"
-      @close="selectedRecordId = null"
-      @status-change="handleDrawerStatusChange"
-      @save-notes="handleDrawerSaveNotes"
-      @edit="selectedRecord && openEditModal(selectedRecord)"
-      @delete="handleDrawerDelete"
-    />
-
-    <!-- Manual Add / Edit Modal -->
+    <!-- Quick Manual Add Modal -->
     <DashboardApplicationFormModal
       :open="isFormModalOpen"
-      :editing-record="editingRecord"
+      :editing-record="null"
       :dedupe-map="applicationsStore.summary?.dedupeMap"
       :is-submitting="isSubmittingForm"
-      @close="closeFormModal"
+      @close="isFormModalOpen = false"
       @submit="handleFormSubmit"
     />
   </div>
