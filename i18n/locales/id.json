@@ -29,7 +29,7 @@
   "nav": {
     "features": "Fitur",
     "howItWorks": "Cara Kerja",
-    "screenshots": "Screenshot",
+    "privacy": "Privasi",
     "faq": "FAQ",
     "edgeStore": "Edge Store",
     "language": "Bahasa",
@@ -352,16 +352,22 @@
   "auth": {
     "login": {
       "metaTitle": "Masuk — Job Seek Assistant Dashboard",
-      "title": "Masuk ke Dashboard Lamaran",
-      "subtitle": "Gunakan akun Google yang sama dengan Extension Job Seek Assistant agar seluruh lamaran Anda tersinkronisasi otomatis melalui Google Drive appDataFolder.",
-      "button": "Masuk dengan Google",
+      "title": "Selamat Datang Kembali",
+      "subtitle": "Masuk dengan akun Google yang sama dengan Extension Anda.",
+      "button": "Lanjutkan dengan Google",
       "signingIn": "Menghubungkan ke Google...",
+      "showcaseBadge": "Privacy-First • Sync Google Drive",
+      "showcaseHeadline": "Pantau progres lamaran Anda dalam satu tampilan.",
+      "pillZeroDb": "Zero-External-DB",
+      "pillDriveSync": "Drive appDataFolder",
+      "pillFree": "100% Gratis",
+      "scopesToggle": "Izin minimal • Tanpa akses Gmail / Drive pribadi",
       "missingClientIdTitle": "Konfigurasi Google OAuth Client ID Belum Diisi",
       "missingClientIdBody": "Tambahkan NUXT_PUBLIC_GOOGLE_CLIENT_ID pada file .env lokal (gunakan Shared Web Client ID yang sama dengan Extension) untuk mengaktifkan login Google.",
       "scopesTitle": "Izin yang diminta (Non-Sensitive Only):",
-      "scopeProfile": "Profil dasar & email Google Anda (tampilan akun)",
-      "scopeAppData": "Google Drive appDataFolder (hanya file JSON milik Job Seek Assistant)",
-      "noSensitiveNote": "Web Dashboard tidak pernah meminta izin membaca file Drive pribadi maupun akses Gmail.",
+      "scopeProfile": "Profil dasar & email Google Anda",
+      "scopeAppData": "Google Drive appDataFolder (hanya file JSON Job Seek Assistant)",
+      "noSensitiveNote": "Dashboard tidak pernah mengakses file Drive pribadi maupun Gmail Anda.",
       "consentPrefix": "Dengan masuk, Anda menyetujui",
       "and": "dan"
     },
@@ -384,7 +390,58 @@
     "metaTitle": "Dashboard — Job Seek Assistant",
     "nav": {
       "overview": "Ringkasan",
+      "applications": "Riwayat",
+      "guide": "Panduan",
       "settings": "Pengaturan"
+    },
+    "applications": {
+      "metaTitle": "Riwayat Lamaran — Job Seek Assistant Dashboard"
+    },
+    "actions": {
+      "addManual": "Tambah Lamaran",
+      "startTour": "Tur Dashboard",
+      "edit": "Edit",
+      "delete": "Hapus",
+      "save": "Simpan",
+      "cancel": "Batal",
+      "openFullPage": "Halaman Penuh"
+    },
+    "tour": {
+      "stepOf": "Langkah {current} dari {total}",
+      "skip": "Lewati",
+      "prev": "Kembali",
+      "next": "Lanjut",
+      "finish": "Selesai",
+      "steps": {
+        "nav": {
+          "title": "Navigasi Dashboard",
+          "description": "Pindah cepat antara Ringkasan (KPI & Heatmap), Riwayat (daftar lamaran, filter & detail Analisa AI), dan Pengaturan akun."
+        },
+        "sync": {
+          "title": "Sinkronisasi Google Drive",
+          "description": "Data otomatis tersinkron ke Google Drive appDataFolder milik Anda dan di-cache lokal. Klik tombol ini kapan saja untuk menarik update terbaru dari Extension."
+        },
+        "addManual": {
+          "title": "Tambah Lamaran Manual",
+          "description": "Melamar lewat HP atau di luar Extension? Catat manual di sini agar tetap masuk ke Heatmap, Streak, dan statistik progres Anda."
+        },
+        "emptyOnboarding": {
+          "title": "Mulai Catat Lamaran Pertama",
+          "description": "Pasang Extension di Microsoft Edge lalu klik Applied pada loker pertama Anda, atau tambah 1 lamaran manual untuk langsung membuka KPI, Heatmap, dan Riwayat."
+        },
+        "kpi": {
+          "title": "Kartu KPI & Filter Periode",
+          "description": "Filter statistik secara Harian, Bulanan, atau Tahunan. Pantau total lamaran beserta selisih periode sebelumnya, Streak, rata-rata skor AI, dan Response Rate."
+        },
+        "heatmap": {
+          "title": "Kalender Heatmap 1 Tahun",
+          "description": "Arahkan kursor untuk melihat jumlah lamaran harian, ganti rentang 12 bulan/tahun, dan klik kotak tanggal mana pun untuk langsung membuka daftar lamaran pada tanggal tersebut di menu Riwayat."
+        },
+        "history": {
+          "title": "Riwayat Lamaran & Detail Analisa AI",
+          "description": "Cari atau filter riwayat, ubah status pipeline langsung dari dropdown, dan klik baris mana pun untuk membuka detail hasil Analisa AI serta catatan interview."
+        }
+      }
     },
     "header": {
       "welcome": "Halo, {name}",
@@ -410,34 +467,206 @@
       "description": "Token akses Google telah kedaluwarsa (401). Perubahan lokal Anda tetap aman di cache browser. Silakan masuk ulang untuk melanjutkan sinkronisasi.",
       "action": "Perbarui Sesi Google"
     },
-    "summary": {
-      "totalApplications": "Total Lamaran Aktif",
-      "activeYears": "Tahun Tercatat",
-      "driveFiles": "File di appDataFolder",
-      "cacheState": "Status Cache IndexedDB",
-      "cacheReady": "Aktif (Local-First)",
-      "noYears": "Belum ada"
+    "kpi": {
+      "timeframes": {
+        "daily": "Harian",
+        "monthly": "Bulanan",
+        "yearly": "Tahunan"
+      },
+      "comparison": {
+        "vsYesterday": "vs kemarin",
+        "vsLastMonth": "vs bulan lalu",
+        "vsLastYear": "vs tahun lalu"
+      },
+      "reset": {
+        "today": "Hari Ini",
+        "thisMonth": "Bulan Ini",
+        "thisYear": "Tahun Ini"
+      },
+      "prevPeriod": "Periode sebelumnya",
+      "nextPeriod": "Periode berikutnya",
+      "selectDate": "Pilih tanggal KPI",
+      "selectMonth": "Pilih bulan KPI",
+      "selectYear": "Pilih tahun KPI",
+      "totalTitle": "Total Lamaran",
+      "streakTitle": "Current Streak",
+      "longestStreak": "Rekor terpanjang: {count} hari",
+      "daysUnit": "hari",
+      "appliedToday": "Hari ini sudah melamar",
+      "keepStreakHint": "Lamar 1 loker hari ini untuk jaga streak",
+      "avgScoreTitle": "Rata-rata AI Match",
+      "analyzedCount": "Dari {count} lamaran dianalisa AI",
+      "noAnalyzedYet": "Belum ada analisa AI di periode ini",
+      "activeProgressTitle": "Progres Aktif",
+      "offersBadge": "{count} Offer",
+      "responseRate": "Response rate: {rate}%"
+    },
+    "heatmap": {
+      "title": "Aktivitas Lamaran 1 Tahun",
+      "summary": "{count} lamaran pada {days} hari aktif",
+      "rolling12m": "12 Bulan Terakhir",
+      "periodSelector": "Pilih periode heatmap",
+      "selectedDateChip": "Tanggal: {date}",
+      "viewDateHistory": "Lihat Riwayat {date}",
+      "days": {
+        "mon": "Sen",
+        "wed": "Rab",
+        "fri": "Jum"
+      },
+      "tooltipZero": "Tidak ada lamaran pada {date}",
+      "tooltipOne": "1 lamaran pada {date}",
+      "tooltipMany": "{count} lamaran pada {date}",
+      "clickHint": "Klik kotak tanggal untuk melihat detail atau membuka riwayat lamaran di tanggal tersebut.",
+      "less": "Sedikit",
+      "more": "Banyak",
+      "level0": "0 lamaran",
+      "level1": "1 lamaran",
+      "level2": "2–3 lamaran",
+      "level3": "4–5 lamaran",
+      "level4": "6+ lamaran"
+    },
+    "status": {
+      "applied": "Applied",
+      "screening": "Screening",
+      "interview": "Interview",
+      "technical_test": "Technical Test",
+      "offer": "Offer",
+      "rejected": "Rejected",
+      "no_response": "No Response"
+    },
+    "platform": {
+      "linkedin": "LinkedIn",
+      "glints": "Glints",
+      "jobstreet": "Jobstreet",
+      "indeed": "Indeed",
+      "instagram": "Instagram",
+      "custom": "Situs Karir",
+      "other": "Lainnya"
+    },
+    "method": {
+      "gmail_extension_direct": "Gmail Extension",
+      "gmail_extension_draft": "Gmail Draft",
+      "portal_extension": "Portal Extension",
+      "manual_dashboard": "Input Manual"
+    },
+    "workplace": {
+      "Remote": "Remote",
+      "Hybrid": "Hybrid",
+      "On-site": "On-site",
+      "Unspecified": "Tidak disebutkan"
+    },
+    "list": {
+      "title": "Riwayat Lamaran",
+      "showingCount": "Menampilkan {start}–{end} dari {total} lamaran",
+      "searchPlaceholder": "Cari posisi, perusahaan, lokasi, atau catatan...",
+      "clearSearch": "Hapus pencarian",
+      "filterStatus": "Filter status",
+      "allStatuses": "Semua Status",
+      "filterPlatform": "Filter platform",
+      "allPlatforms": "Semua Platform",
+      "filterAnalysis": "Filter analisa AI",
+      "allAnalysis": "Semua Analisa",
+      "withAnalysis": "Dengan Analisa AI",
+      "withoutAnalysis": "Tanpa Analisa AI",
+      "sortBy": "Urutkan",
+      "sortNewest": "Terbaru",
+      "sortOldest": "Terlama",
+      "sortHighestScore": "Skor AI Tertinggi",
+      "dateRange": "Rentang tanggal",
+      "dateFrom": "Tanggal mulai",
+      "dateTo": "Tanggal akhir",
+      "resetFilters": "Reset Filter",
+      "noMatchTitle": "Tidak ada lamaran yang cocok",
+      "noMatchDescription": "Coba ubah kata kunci pencarian atau reset filter aktif.",
+      "noAnalysisBadge": "Tanpa Analisa",
+      "changeStatusAria": "Ubah status lamaran {title}",
+      "columns": {
+        "positionCompany": "Posisi & Perusahaan",
+        "platform": "Platform",
+        "dateMethod": "Tanggal & Metode",
+        "aiScore": "Skor AI",
+        "status": "Status"
+      },
+      "pageOf": "Halaman {page} dari {total}",
+      "prevPage": "Sebelumnya",
+      "nextPage": "Berikutnya"
+    },
+    "detail": {
+      "metaTitle": "Detail Lamaran — Job Seek Assistant",
+      "drawerTitle": "Detail Lamaran",
+      "backToDashboard": "Kembali ke Dashboard",
+      "backToHistory": "Kembali ke Riwayat Lamaran",
+      "notFoundTitle": "Lamaran Tidak Ditemukan",
+      "notFoundDescription": "Catatan lamaran mungkin telah dihapus atau belum tersinkronisasi.",
+      "statusLabel": "Status",
+      "openJobLink": "Buka Loker",
+      "deleteConfirmTitle": "Hapus riwayat lamaran ini?",
+      "deleteConfirmBody": "Catatan akan ditandai terhapus (soft delete) dan disinkronkan ke Google Drive Anda.",
+      "deleting": "Menghapus...",
+      "confirmDelete": "Ya, Hapus",
+      "aiSectionTitle": "Hasil Analisa Kecocokan AI",
+      "analyzedAt": "Dianalisa pada {time}",
+      "matchedSkills": "Matched Skills ({count})",
+      "missingSkills": "Missing Skills & Mitigasi ({count})",
+      "interviewTips": "Tips Interview",
+      "noAnalysisTitle": "Lamaran ini dicatat tanpa analisa kecocokan AI.",
+      "noAnalysisDescription": "Anda tetap dapat melacak status pipeline, menyimpan catatan interview, dan melihat ringkasan lowongan di bawah.",
+      "descriptionSnippetTitle": "Cuplikan Deskripsi Lowongan",
+      "emailSectionTitle": "Metadata Pengiriman Email (Gmail)",
+      "emailDirect": "Terkirim Langsung",
+      "emailDraft": "Disimpan ke Draft",
+      "emailRecipient": "Email Rekruter",
+      "emailSentAt": "Waktu Kirim",
+      "emailSubject": "Subjek Email",
+      "emailAttachment": "Lampiran CV",
+      "recruiterEmail": "Email Rekruter",
+      "notesTitle": "Catatan Pribadi",
+      "notesSaving": "Menyimpan...",
+      "notesSaved": "Tersimpan",
+      "notesPlaceholder": "Catat jadwal interview, nama HR, ekspektasi gaji, link meeting, atau refleksi Anda..."
+    },
+    "form": {
+      "createTitle": "Tambah Lamaran Manual",
+      "createSubtitle": "Catat lamaran dari ponsel atau portal lain langsung ke Heatmap & Google Drive Anda.",
+      "editTitle": "Edit Informasi Lamaran",
+      "editSubtitle": "Perbarui detail lowongan, tanggal melamar, status, atau catatan pribadi.",
+      "requiredError": "Nama posisi, nama perusahaan, dan tanggal melamar wajib diisi.",
+      "invalidUrlError": "Format URL lowongan tidak valid (gunakan awalan https:// atau http://).",
+      "duplicateWarning": "Lowongan serupa sudah tercatat pada {date} dengan status {status}. Anda tetap bisa menyimpannya bila memang melamar ulang.",
+      "titleLabel": "Nama Posisi",
+      "titlePlaceholder": "Contoh: Senior Frontend Engineer",
+      "companyLabel": "Nama Perusahaan",
+      "companyPlaceholder": "Contoh: PT Teknologi Nusantara",
+      "dateLabel": "Tanggal Melamar",
+      "urlLabel": "URL Lowongan (Opsional)",
+      "urlPlaceholder": "https://www.linkedin.com/jobs/view/...",
+      "platformLabel": "Platform",
+      "statusLabel": "Status",
+      "locationLabel": "Lokasi (Opsional)",
+      "locationPlaceholder": "Contoh: Jakarta / Remote",
+      "workplaceLabel": "Tipe Kerja",
+      "recruiterEmailLabel": "Email Rekruter (Opsional)",
+      "recruiterEmailPlaceholder": "hr{'@'}perusahaan.com",
+      "notesLabel": "Catatan (Opsional)",
+      "notesPlaceholder": "Info tambahan, referral, atau target gaji...",
+      "saving": "Menyimpan...",
+      "saveChanges": "Simpan Perubahan",
+      "submitCreate": "Simpan Lamaran"
     },
     "empty": {
-      "title": "Belum Ada Data Lamaran di Google Drive Anda",
-      "description": "Akun Google Anda belum memiliki file jsa-summary-index.v1.json di appDataFolder. Pasang Extension v{version}+ lalu klik tombol Applied pada loker pertama Anda, atau uji sinkronisasi menggunakan tombol di bawah.",
-      "createSample": "Uji Tulis 1 Data Sampel ke appDataFolder",
-      "creatingSample": "Menyimpan data sampel..."
+      "title": "Belum Ada Riwayat Lamaran Tercatat",
+      "description": "Pasang Extension Job Seek Assistant v{version}+ lalu klik Applied pada lowongan kerja pertama Anda, atau catat lamaran pertama secara manual.",
+      "installCta": "Pasang Extension di Edge (v{version}+)"
     },
     "inspector": {
-      "title": "AppData Folder JSON Inspector (Verifikasi Phase 1)",
-      "subtitle": "Menampilkan data mentah jsa-summary-index.v1.json & file tahunan yang dibaca dari Google Drive appDataFolder.",
+      "title": "Diagnostik JSON appDataFolder",
+      "subtitle": "Inspeksi data mentah jsa-summary-index.v1.json & file tahunan dari Google Drive.",
       "show": "Tampilkan JSON",
       "hide": "Sembunyikan JSON",
       "summaryTab": "Summary Index (v1)",
       "yearsTab": "File Tahunan ({count})",
       "driveMetaTab": "Metadata Drive ({count})",
       "noData": "Belum ada konten JSON tersimpan."
-    },
-    "phase2Notice": {
-      "badge": "Phase 1 Complete — Fondasi Auth & Sync Aktif",
-      "title": "Tahap Berikutnya (Phase 2): Heatmap 1 Tahun, KPI, Tabel Riwayat & Detail Analisa AI",
-      "description": "Lapisan autentikasi Google OAuth, DriveAppDataService, cache IndexedDB, dan Conflict Merge Engine sudah aktif. Visualisasi Heatmap, kartu Streak, tabel filter, drawer Analisa AI, input manual, dan video panduan akan dipasang di atas store ini pada Phase 2 (WEB-4 s.d. WEB-6)."
     },
     "settings": {
       "metaTitle": "Pengaturan — Job Seek Assistant Dashboard",
@@ -452,6 +681,61 @@
       "securityTitle": "Privasi & Akses",
       "revokeLink": "Kelola Izin Aplikasi di Akun Google",
       "logoutDesc": "Keluar akan mencabut token sesi aktif dan membersihkan seluruh cache lokal IndexedDB pada browser ini."
+    }
+  },
+  "guide": {
+    "banner": {
+      "title": "Baru memakai Extension v1.3.0+?",
+      "cta": "Tonton panduan singkat & chapter setup"
+    },
+    "video": {
+      "title": "Video Panduan Penggunaan Extension",
+      "subtitle": "Pelajari cara pasang Extension, hubungkan CV Drive, analisa AI, dan sinkron otomatis ke Dashboard.",
+      "playButton": "Putar video panduan Extension",
+      "clickToPlay": "Klik untuk memutar video panduan",
+      "durationBadge": "Durasi ~3 menit",
+      "fallbackBadge": "Panduan Interaktif • Video Final Segera Tayang",
+      "fallbackNote": "Klik setiap langkah di sebelah kanan untuk meninjau alur setup. Video tutorial penuh akan otomatis tampil di sini setelah URL YouTube ditambahkan.",
+      "fallbackLocaleNote": "Video saat ini tersedia dalam satu bahasa dengan dukungan subtitle (CC).",
+      "chaptersTitle": "Chapter & Langkah Cepat",
+      "privacyNote": "Mode hemat bandwidth: video dimuat hanya saat tombol putar diklik (youtube-nocookie)."
+    },
+    "chapters": {
+      "install": {
+        "title": "Install Extension v1.3.0 & Login Google",
+        "description": "Pasang dari Microsoft Edge Add-ons Store dan masuk memakai akun Google yang sama dengan Dashboard."
+      },
+      "cv": {
+        "title": "Pilih CV dari Google Drive",
+        "description": "Hubungkan file PDF atau Google Docs CV Anda—teks diekstrak secara lokal di browser."
+      },
+      "analyze": {
+        "title": "Ekstrak & Analisa Loker dengan AI",
+        "description": "Buka loker di LinkedIn, Glints, Jobstreet, Indeed, atau Instagram untuk melihat skor & gap skill."
+      },
+      "apply": {
+        "title": "Kirim Email via Gmail / Klik Applied",
+        "description": "Kirim email lamaran (auto-log aktif) atau klik tombol Applied bahkan tanpa analisa AI."
+      },
+      "dashboard": {
+        "title": "Pantau Heatmap & Status di Dashboard",
+        "description": "Lacak streak harian, filter riwayat, baca kembali hasil analisa AI, dan catat jadwal interview."
+      }
+    },
+    "page": {
+      "metaTitle": "Panduan & Video Extension — Job Seek Assistant",
+      "title": "Panduan & Video Penggunaan Extension",
+      "subtitle": "Langkah lengkap menghubungkan Extension Job Seek Assistant v{version}+ dengan Web Dashboard.",
+      "tips": {
+        "noAiTitle": "Bisa Catat Tanpa Analisa AI",
+        "noAiBody": "Tidak sempat menjalankan Analisa AI? Klik tombol Applied di Extension atau tambah manual di Dashboard—tetap masuk ke Heatmap.",
+        "gmailAutoTitle": "Auto-Log Pengiriman Gmail",
+        "gmailAutoBody": "Saat mengirim lamaran lewat Tab Email di Extension, metadata subjek, penerima, dan lampiran CV otomatis tercatat.",
+        "sameAccountTitle": "Gunakan 1 Akun Google yang Sama",
+        "sameAccountBody": "Pastikan akun Google yang login di Extension dan Dashboard sama agar file di Google Drive appDataFolder langsung tersinkronisasi."
+      },
+      "readyTitle": "Sudah siap melacak progres lamaran Anda?",
+      "readyBody": "Kembali ke Dashboard untuk melihat Heatmap 1 Tahun, KPI, dan riwayat lamaran terbaru."
     }
   }
 }

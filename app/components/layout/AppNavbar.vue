@@ -23,7 +23,7 @@ const isMobileMenuOpen = ref(false)
 const navLinks = computed(() => [
   { label: t('nav.features'), to: `${localePath('/')}#features` },
   { label: t('nav.howItWorks'), to: `${localePath('/')}#how-it-works` },
-  { label: t('nav.screenshots'), to: `${localePath('/')}#screenshots` },
+  { label: t('nav.privacy'), to: `${localePath('/')}#privacy` },
   { label: t('nav.faq'), to: `${localePath('/')}#faq` },
 ])
 
@@ -73,10 +73,8 @@ const closeMobileMenu = () => {
           class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold leading-none text-slate-700 transition-colors hover:border-indigo-300 hover:bg-indigo-50/60 hover:text-indigo-700 dark:border-slate-800 dark:text-slate-200 dark:hover:border-indigo-700 dark:hover:bg-indigo-950/50 dark:hover:text-indigo-300"
           :aria-label="t('nav.language')"
         >
-          <Globe class="h-4 w-4 shrink-0" />
-          <span :class="locale === 'id' ? 'text-indigo-600 dark:text-indigo-400' : 'opacity-60'">ID</span>
-          <span class="opacity-40">|</span>
-          <span :class="locale === 'en' ? 'text-indigo-600 dark:text-indigo-400' : 'opacity-60'">EN</span>
+          <Globe class="h-3.5 w-3.5 shrink-0" />
+          <span>{{ locale.toUpperCase() }}</span>
         </NuxtLink>
 
         <!-- Theme Switcher -->
@@ -140,10 +138,11 @@ const closeMobileMenu = () => {
       <div class="flex items-center gap-2 md:hidden">
         <NuxtLink
           :to="switchLocaleHref"
-          class="inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-lg border border-slate-200 px-2.5 text-xs font-semibold leading-none text-slate-700 dark:border-slate-800 dark:text-slate-200"
+          class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-2.5 text-xs font-semibold leading-none text-slate-700 dark:border-slate-800 dark:text-slate-200"
           :aria-label="t('nav.language')"
         >
-          {{ locale.toUpperCase() }}
+          <Globe class="h-3.5 w-3.5 shrink-0" />
+          <span>{{ locale.toUpperCase() }}</span>
         </NuxtLink>
         <button
           type="button"

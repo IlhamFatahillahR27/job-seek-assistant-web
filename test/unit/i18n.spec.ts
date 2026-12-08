@@ -51,4 +51,16 @@ describe('i18n locale parity (id.json <-> en.json)', () => {
       expect(String(entry.value).trim().length, `EN key ${entry.key} is empty`).toBeGreaterThan(0)
     }
   })
+
+  it('escapes literal @ characters using vue-i18n literal syntax', () => {
+    const unescapedAtRegex = /(?<!\{')@(?!'\})/
+    for (const [label, messages] of [['ID', id], ['EN', en]] as const) {
+      for (const entry of collectValues(messages as Record<string, unknown>)) {
+        expect(
+          unescapedAtRegex.test(String(entry.value)),
+          `${label} key ${entry.key} contains unescaped @ (use {'@'})`,
+        ).toBe(false)
+      }
+    }
+  })
 })

@@ -39,8 +39,32 @@
   animation-play-state: paused;
 }
 
+@keyframes jsa-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.jsa-float {
+  animation: jsa-float 5.5s ease-in-out infinite;
+}
+
+.jsa-float-delayed {
+  animation: jsa-float 6.5s ease-in-out 1.4s infinite;
+}
+
+.jsa-float-slow {
+  animation: jsa-float 7.5s ease-in-out 0.6s infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .jsa-marquee-track {
+  .jsa-marquee-track,
+  .jsa-float,
+  .jsa-float-delayed,
+  .jsa-float-slow {
     animation: none;
   }
 }

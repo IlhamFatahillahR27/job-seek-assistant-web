@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { BarChart3, Download, PlayCircle, Send, Sparkles } from 'lucide-vue-next'
+import { BarChart3, Download, Send, Sparkles } from 'lucide-vue-next'
 
 const { t } = useI18n()
-const config = useRuntimeConfig()
 
 const steps = computed(() => [
   {
@@ -88,16 +87,9 @@ const steps = computed(() => [
         </div>
       </div>
 
-      <!-- Compact Video Guide Slot Banner (upgraded in Phase 2 WEB-6) -->
-      <div class="mx-auto mt-10 flex max-w-3xl items-center gap-3.5 rounded-2xl border border-dashed border-indigo-300/90 bg-indigo-50/50 px-5 py-3.5 dark:border-indigo-800/70 dark:bg-indigo-950/25">
-        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600/15 text-indigo-600 dark:text-indigo-400">
-          <PlayCircle class="h-5 w-5" />
-        </span>
-        <div class="text-xs sm:text-sm">
-          <span class="font-bold text-slate-900 dark:text-white">{{ t('landing.howItWorks.videoNoticeTitle') }}</span>
-          <span class="mx-1.5 text-slate-400">•</span>
-          <span class="text-slate-600 dark:text-slate-300">{{ t('landing.howItWorks.videoNoticeBody', { version: config.public.extensionVersion }) }}</span>
-        </div>
+      <!-- Interactive Extension Guide Video (WEB-6 Single Source of Truth) -->
+      <div class="mx-auto mt-12 max-w-5xl">
+        <ExtensionGuideVideo variant="compact" :show-install-cta="false" />
       </div>
     </div>
   </section>

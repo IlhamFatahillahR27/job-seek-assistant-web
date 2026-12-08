@@ -201,4 +201,63 @@ describe('ApplicationSyncService', () => {
     expect(snapshot.yearEntries[2026]?.file.records).toHaveLength(2)
     expect(snapshot.summary?.totalApplications).toBe(2)
   })
+
+  it('relocates a record safely across years using a LWW tombstone in the previous year file', async () => {
+    const original2025 = createSampleRecord({
+      id: 'move-1',
+      appliedDateLocal: '2025-12-30',
+      appliedAt: '2025-12-30T10:00:00.000Z',
+      updatedAt: '2025-12-30T10:00:00.000Z',
+    })
+    const moved2026 = createSampleRecord({
+      id: 'move-1',
+      appliedDateLocal: '2026-01-03',
+      appliedAt: '2026-01-03T12:00:00.000Z',
+      updatedAt: '2026-01-03T12:00:00.000Z',
+    })
+
+    const mockDrive = {
+      findAppDataFile: vi.fn().mockResolvedValue(null),
+      downloadJsonFile: vi.fn(),
+      updateJsonFile: vi.fn(),
+      createJsonFile: vi.fn().mockImplementation(async (_tok: string, name: string) => ({
+        id: `id-${name}`,
+        name,
+        modifiedTime: '2026-01-03T12:01:00.000Z',
+      })),
+    } as unknown as DriveAppDataService
+
+    const cache = createMemoryCache({
+      summary: null,
+      yearEntries: {
+        2025: {
+          file: {
+            schemaVersion: 1,
+            year: 2025,
+            updatedAt: '2025-12-30T10:00:00.000Z',
+            records: [original2025],
+          },
+          fileId: 'f-2025',
+          modifiedTime: '2025-12-30T10:00:00.000Z',
+        },
+      },
+      meta: { pendingYears: [] },
+    })
+
+    const syncService = new ApplicationSyncService(mockDrive, cache)
+    const { snapshot, syncedToDrive } = await syncService.upsertRecordWithMerge(
+      'valid-token',
+      'user-1',
+      moved2026,
+      cache.current,
+      { previousYear: 2025 },
+    )
+
+    expect(syncedToDrive).toBe(true)
+    expect(snapshot.meta.pendingYears).toEqual([])
+    expect(snapshot.summary?.totalApplications).toBe(1)
+    expect(snapshot.summary?.years).toEqual([2026])
+    expect(snapshot.yearEntries[2025]?.file.records[0]?.deletedAt).toBeTruthy()
+    expect(snapshot.yearEntries[2026]?.file.records[0]?.deletedAt).toBeNull()
+  })
 })
