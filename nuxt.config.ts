@@ -111,7 +111,7 @@ export default defineNuxtConfig({
   },
 
   nitro: {
-    preset: process.env.NITRO_PRESET || 'cloudflare_pages',
+    preset: process.env.NITRO_PRESET || 'cloudflare_module',
     prerender: {
       autoSubfolderIndex: false,
       routes: ['/', '/en', '/privacy', '/en/privacy', '/terms', '/en/terms', '/robots.txt'],
