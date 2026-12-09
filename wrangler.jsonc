@@ -3,6 +3,7 @@
   "name": "job-seek-assistant-web",
   "compatibility_date": "2025-07-15",
   "compatibility_flags": ["nodejs_compat"],
+  "keep_vars": true,
   "main": "./.output/server/index.mjs",
   "assets": {
     "directory": "./.output/public/",
