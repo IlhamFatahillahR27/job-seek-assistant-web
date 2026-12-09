@@ -768,7 +768,31 @@
       "fallbackNote": "Click any chapter on the right to preview each step from Extension setup through Dashboard tracking.",
       "fallbackLocaleNote": "This video is currently available in one language with closed captions (CC).",
       "chaptersTitle": "Quick Chapters & Steps",
-      "privacyNote": "Bandwidth-friendly: video only loads when clicked (youtube-nocookie privacy embed)."
+      "privacyNote": "Bandwidth-friendly: video only loads when clicked (youtube-nocookie privacy embed).",
+      "landing": {
+        "eyebrow": "Video Walkthrough",
+        "title": "See the Full Workflow in Action",
+        "subtitle": "Watch how the Extension runs right alongside live job listings and automatically syncs every application to your Dashboard.",
+        "badgeDemo": "Extension v{version} Demo",
+        "watchOnYoutube": "Watch on YouTube",
+        "exploreScreenshots": "Explore product views",
+        "highlights": {
+          "sidePanelTitle": "Side Panel Without Switching Tabs",
+          "sidePanelDesc": "Extract job details, inspect CV match scores, and draft tailored emails right beside the job board.",
+          "autoSyncTitle": "Auto-Sync to Your Heatmap Dashboard",
+          "autoSyncDesc": "Application logs, AI snapshots, and daily streaks sync directly to your private Google Drive appDataFolder.",
+          "flexibleTitle": "Flexible: With or Without AI",
+          "flexibleDesc": "Run deep AI analysis (BYOK) whenever you need insights, or click Applied directly for fast one-click logging."
+        },
+        "metrics": {
+          "portalsValue": "5+ Portals",
+          "portalsLabel": "LinkedIn to IG flyers",
+          "languagesValue": "ID & EN",
+          "languagesLabel": "Captions supported",
+          "privacyValue": "100% Private",
+          "privacyLabel": "Zero server database"
+        }
+      }
     },
     "chapters": {
       "install": {

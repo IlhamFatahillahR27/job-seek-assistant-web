@@ -87,9 +87,9 @@ const steps = computed(() => [
         </div>
       </div>
 
-      <!-- Interactive Extension Guide Video (WEB-6 Single Source of Truth) -->
-      <div class="mx-auto mt-12 max-w-5xl">
-        <ExtensionGuideVideo variant="compact" :show-install-cta="false" />
+      <!-- Dedicated Card-Free Extension Guide Video Showcase (no chapters on landing) -->
+      <div class="mt-16 border-t border-slate-200/80 pt-14 dark:border-slate-800/80">
+        <ExtensionGuideVideo variant="landing" :show-chapters="false" :show-install-cta="true" />
       </div>
     </div>
   </section>

@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildYoutubeEmbedUrl,
+  buildYoutubePlayerCommand,
+  buildYoutubeWatchUrl,
   extractYoutubeVideoId,
+  formatVideoDuration,
   parseVideoSource,
   resolveGuideVideoUrl,
 } from '../../app/utils/videoGuide'
+import {
+  extractYoutubeDurationSeconds,
+  parseIso8601DurationSeconds,
+} from '../../shared/utils/videoDuration'
 
 describe('videoGuide utilities', () => {
   it('resolves bilingual video URLs with automatic single-language fallback and ignores placeholders', () => {
@@ -51,6 +58,15 @@ describe('videoGuide utilities', () => {
     expect(buildYoutubeEmbedUrl('M7lc1UVf-VE', 75, true)).toBe(
       'https://www.youtube-nocookie.com/embed/M7lc1UVf-VE?rel=0&modestbranding=1&autoplay=1&start=75',
     )
+
+    expect(buildYoutubeEmbedUrl('M7lc1UVf-VE', 35, true, { enableJsApi: true, origin: 'https://example.com' })).toBe(
+      'https://www.youtube-nocookie.com/embed/M7lc1UVf-VE?rel=0&modestbranding=1&autoplay=1&start=35&enablejsapi=1&origin=https%3A%2F%2Fexample.com',
+    )
+
+    expect(buildYoutubeWatchUrl('M7lc1UVf-VE')).toBe('https://www.youtube.com/watch?v=M7lc1UVf-VE')
+    expect(buildYoutubePlayerCommand('seekTo', [75, true])).toBe(
+      JSON.stringify({ event: 'command', func: 'seekTo', args: [75, true] }),
+    )
   })
 
   it('supports direct MP4/WebM sources and rejects unsafe or unsupported URLs', () => {
@@ -60,5 +76,23 @@ describe('videoGuide utilities', () => {
     })
     expect(parseVideoSource('javascript:alert(1)')).toBeNull()
     expect(parseVideoSource('https://example.com/not-a-video')).toBeNull()
+  })
+
+  it('extracts and formats real YouTube video durations cleanly', () => {
+    expect(parseIso8601DurationSeconds('PT0M31S')).toBe(31)
+    expect(parseIso8601DurationSeconds('PT2M5S')).toBe(125)
+    expect(parseIso8601DurationSeconds('PT1H2M3S')).toBe(3723)
+    expect(parseIso8601DurationSeconds('invalid')).toBeNull()
+
+    expect(extractYoutubeDurationSeconds('{"lengthSeconds":"31"}')).toBe(31)
+    expect(extractYoutubeDurationSeconds('<meta itemprop="duration" content="PT1M42S">')).toBe(102)
+    expect(extractYoutubeDurationSeconds('{"approxDurationMs":"30999"}')).toBe(31)
+    expect(extractYoutubeDurationSeconds('<html>no duration</html>')).toBeNull()
+
+    expect(formatVideoDuration(31)).toBe('0:31')
+    expect(formatVideoDuration(125)).toBe('2:05')
+    expect(formatVideoDuration(3665)).toBe('1:01:05')
+    expect(formatVideoDuration(0)).toBeNull()
+    expect(formatVideoDuration(null)).toBeNull()
   })
 })

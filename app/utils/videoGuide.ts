@@ -1,3 +1,10 @@
+import {
+  extractYoutubeIdFromUrl,
+  formatVideoDuration,
+} from '../../shared/utils/videoDuration'
+
+export { formatVideoDuration }
+
 export interface ResolvedGuideVideoUrl {
   url: string | null
   isFallbackLocale: boolean
@@ -62,8 +69,6 @@ export const GUIDE_CHAPTERS: readonly GuideChapter[] = [
   },
 ] as const
 
-const YOUTUBE_ID_REGEX = /^[a-zA-Z0-9_-]{11}$/
-
 function cleanEnvUrl(value?: string): string | null {
   const trimmed = value?.trim()
   if (!trimmed) return null
@@ -93,37 +98,20 @@ export function resolveGuideVideoUrl(
 }
 
 export function extractYoutubeVideoId(rawUrl: string): string | null {
-  try {
-    const parsed = new URL(rawUrl.trim())
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null
-
-    const host = parsed.hostname.toLowerCase().replace(/^www\./, '')
-    let candidate: string | null = null
-
-    if (host === 'youtu.be') {
-      candidate = parsed.pathname.split('/').filter(Boolean)[0] ?? null
-    }
-    else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
-      const segments = parsed.pathname.split('/').filter(Boolean)
-      if (segments[0] === 'embed' || segments[0] === 'shorts' || segments[0] === 'v') {
-        candidate = segments[1] ?? null
-      }
-      else if (parsed.pathname === '/watch') {
-        candidate = parsed.searchParams.get('v')
-      }
-    }
-
-    if (candidate && YOUTUBE_ID_REGEX.test(candidate)) {
-      return candidate
-    }
-    return null
-  }
-  catch {
-    return null
-  }
+  return extractYoutubeIdFromUrl(rawUrl)
 }
 
-export function buildYoutubeEmbedUrl(videoId: string, startSeconds = 0, autoplay = true): string {
+export interface YoutubeEmbedOptions {
+  enableJsApi?: boolean
+  origin?: string
+}
+
+export function buildYoutubeEmbedUrl(
+  videoId: string,
+  startSeconds = 0,
+  autoplay = true,
+  options?: YoutubeEmbedOptions,
+): string {
   const params = new URLSearchParams({
     rel: '0',
     modestbranding: '1',
@@ -134,7 +122,28 @@ export function buildYoutubeEmbedUrl(videoId: string, startSeconds = 0, autoplay
   if (startSeconds > 0) {
     params.set('start', String(Math.floor(startSeconds)))
   }
+  if (options?.enableJsApi) {
+    params.set('enablejsapi', '1')
+    if (options.origin) {
+      params.set('origin', options.origin)
+    }
+  }
   return `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`
+}
+
+export function buildYoutubeWatchUrl(videoId: string): string {
+  return `https://www.youtube.com/watch?v=${videoId}`
+}
+
+export function buildYoutubePlayerCommand(
+  func: 'seekTo' | 'playVideo' | 'pauseVideo',
+  args: unknown[] = [],
+): string {
+  return JSON.stringify({
+    event: 'command',
+    func,
+    args,
+  })
 }
 
 export function parseVideoSource(rawUrl?: string | null): ParsedVideoSource | null {

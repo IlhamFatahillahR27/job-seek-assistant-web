@@ -768,7 +768,31 @@
       "fallbackNote": "Klik setiap langkah di sebelah kanan untuk meninjau alur lengkap pemasangan hingga sinkronisasi Dashboard.",
       "fallbackLocaleNote": "Video saat ini tersedia dalam satu bahasa dengan dukungan subtitle (CC).",
       "chaptersTitle": "Chapter & Langkah Cepat",
-      "privacyNote": "Mode hemat bandwidth: video dimuat hanya saat tombol putar diklik (youtube-nocookie)."
+      "privacyNote": "Mode hemat bandwidth: video dimuat hanya saat tombol putar diklik (youtube-nocookie).",
+      "landing": {
+        "eyebrow": "Video Demo",
+        "title": "Lihat Alur Lengkapnya Beraksi",
+        "subtitle": "Tonton bagaimana Extension bekerja langsung di samping halaman lowongan dan menyinkronkan setiap lamaran ke Dashboard secara otomatis.",
+        "badgeDemo": "Demo Extension v{version}",
+        "watchOnYoutube": "Buka di YouTube",
+        "exploreScreenshots": "Lihat tampilan produk",
+        "highlights": {
+          "sidePanelTitle": "Side Panel Tanpa Pindah Tab",
+          "sidePanelDesc": "Ekstrak detail loker, cek kecocokan CV, dan buat draf email langsung di samping portal lowongan.",
+          "autoSyncTitle": "Auto-Sync ke Heatmap Dashboard",
+          "autoSyncDesc": "Riwayat lamaran, hasil analisa AI, dan streak harian langsung tersimpan ke Google Drive appDataFolder.",
+          "flexibleTitle": "Fleksibel: Dengan atau Tanpa AI",
+          "flexibleDesc": "Gunakan analisa AI (BYOK) saat butuh insight mendalam, atau tekan Applied langsung untuk pencatatan cepat."
+        },
+        "metrics": {
+          "portalsValue": "5+ Portal",
+          "portalsLabel": "LinkedIn hingga IG",
+          "languagesValue": "ID & EN",
+          "languagesLabel": "Dukungan subtitle",
+          "privacyValue": "100% Privat",
+          "privacyLabel": "Zero server database"
+        }
+      }
     },
     "chapters": {
       "install": {
