@@ -333,40 +333,130 @@
     "lastUpdated": "Terakhir diperbarui: Desember 2026",
     "privacy": {
       "metaTitle": "Kebijakan Privasi — Job Seek Assistant",
-      "metaDescription": "Kebijakan Privasi resmi Job Seek Assistant Web Dashboard & Browser Extension: arsitektur Zero-External-Database, penggunaan Google Drive appDataFolder, dan hak privasi pengguna.",
+      "metaDescription": "Kebijakan Privasi resmi Job Seek Assistant Browser Extension (Manifest V3) & Web Dashboard: arsitektur Zero-External-Database, penyimpanan lokal/ephemeral, Google API, izin browser, dan kontrol privasi pengguna.",
       "title": "Kebijakan Privasi",
-      "intro": "Job Seek Assistant dirancang dengan prinsip Privacy-First dan Zero-External-Database. Dokumen ini menjelaskan secara transparan bagaimana Job Seek Assistant Web App dan Browser Extension mengakses, menggunakan, menyimpan, dan melindungi data akun Google Anda.",
+      "lastUpdated": "Terakhir diperbarui: 9 Desember 2026",
+      "intro": "Job Seek Assistant adalah ekosistem ekstensi browser open-source berbasis klien (Manifest V3) dan Web Dashboard yang membantu pencari kerja menganalisa lowongan kerja, mengevaluasi kecocokan kualifikasi terhadap CV kandidat, membuat email lamaran yang dipersonalisasi, serta melacak lamaran secara privat. Privasi Anda adalah prioritas utama kami—dokumen ini menjelaskan secara transparan bagaimana informasi diproses di Extension maupun Web Dashboard.",
       "sections": {
         "overview": {
-          "title": "1. Arsitektur Zero-External-Database",
-          "body": "Kami TIDAK mengoperasikan server database eksternal untuk menyimpan CV, isi email lamaran, catatan pribadi, maupun riwayat lamaran kerja Anda. Seluruh operasi berjalan langsung di sisi klien (browser Anda) menuju Google API resmi menggunakan akun Google milik Anda sendiri."
-        },
-        "scopes": {
-          "title": "2. Izin Google OAuth (Scopes) yang Digunakan",
-          "body": "Web Dashboard menerapkan prinsip Least Privilege dan HANYA meminta izin non-sensitif berikut:",
-          "items": {
-            "email": "userinfo.email — Menampilkan alamat email akun yang sedang masuk dan memisahkan cache lokal antar akun.",
-            "profile": "userinfo.profile — Menampilkan nama dan foto profil Google Anda pada antarmuka Dashboard.",
-            "appdata": "drive.appdata — Membaca dan menulis file JSON riwayat lamaran (jsa-summary-index.v1.json & jsa-applications-YYYY.v1.json) secara eksklusif di folder tersembunyi khusus aplikasi (appDataFolder) Google Drive Anda. Aplikasi TIDAK dapat melihat, membaca, atau mengubah file pribadi lain di Google Drive Anda melalui scope ini."
-          },
-          "extensionNote": "Catatan Extension: Izin tambahan seperti membaca file CV yang Anda pilih (drive.readonly) serta membuat/mengirim email (gmail.compose / gmail.send) HANYA diminta di Browser Extension sesuai aksi eksplisit Anda, dan tidak pernah diminta oleh Web Dashboard."
+          "title": "1. Ringkasan & Arsitektur Zero-External-Database",
+          "body": "Kami tidak mengoperasikan server eksternal, database pihak ketiga, maupun layanan analitik untuk melacak, mengumpulkan, menyimpan, atau menjual data pribadi Anda. Seluruh proses berjalan langsung di sisi klien (browser Anda) menuju Google API resmi menggunakan kredensial yang Anda berikan atau otorisasi sendiri. Saat sinkronisasi Google Workspace diaktifkan, riwayat lamaran Anda disimpan secara eksklusif di folder data aplikasi tersembunyi (appDataFolder) pada Google Drive pribadi Anda."
         },
         "storage": {
-          "title": "3. Penyimpanan Data & Cache Lokal",
-          "body": "Data lamaran disimpan di appDataFolder Google Drive milik Anda agar tersinkronisasi aman antara Extension dan Web Dashboard. Untuk mempercepat tampilan (<150 ms) dan mendukung akses saat offline, Web Dashboard menyimpan salinan sementara di IndexedDB browser Anda, sedangkan token akses OAuth hanya disimpan di sessionStorage browser selama sesi aktif dan tidak pernah dikirim ke server pihak ketiga. Saat Anda menekan Logout, token sesi dicabut dan seluruh cache lokal IndexedDB untuk akun Anda dihapus."
+          "title": "2. Penyimpanan Lokal & Penyimpanan Sesi Ephemeral",
+          "items": {
+            "extensionLocal": {
+              "label": "Penyimpanan Lokal Extension (chrome.storage.local)",
+              "body": "Data CV kandidat, skill hasil ekstraksi, data lowongan kerja, riwayat analisa kecocokan, preferensi pengguna, Gemini API Key, riwayat pengiriman email, cache indeks lamaran lokal (job_seek_applied_index_cache), antrean sinkronisasi offline (job_seek_applied_sync_queue), dan metadata status sinkronisasi (job_seek_applied_last_sync) disimpan secara lokal di perangkat Anda menggunakan API penyimpanan lokal Chrome."
+            },
+            "extensionSession": {
+              "label": "Penyimpanan Sesi OAuth Ephemeral Extension (chrome.storage.session)",
+              "body": "Token akses Google OAuth 2.0 berumur pendek disimpan secara ketat di memori sesi browser yang bersifat sementara (chrome.storage.session), tidak disimpan permanen di chrome.storage.local, dan otomatis dihapus saat browser ditutup atau ketika Anda memutuskan koneksi akun Google."
+            },
+            "webStorage": {
+              "label": "Cache Lokal & Penyimpanan Sesi Web Dashboard",
+              "body": "Untuk mempercepat tampilan (<150 ms) dan mendukung akses offline, Web Dashboard menyimpan salinan sementara riwayat lamaran di IndexedDB browser, sedangkan token akses OAuth hanya disimpan di sessionStorage browser selama sesi aktif dan tidak pernah dikirim ke server pihak ketiga. Saat Anda keluar (Sign Out), token sesi dicabut dan seluruh cache lokal IndexedDB untuk akun Anda dihapus."
+            },
+            "zeroDb": {
+              "label": "Zero-External-Database & Tanpa Pelacakan",
+              "body": "Kami tidak memiliki database backend, telemetri, maupun layanan pelacakan pihak ketiga. Riwayat lamaran yang disinkronkan hanya tersimpan di folder tersembunyi appDataFolder pada Google Drive pribadi Anda."
+            }
+          }
         },
-        "aiKey": {
-          "title": "4. Google Gemini API (BYOK)",
-          "body": "Fitur Analisa Kecocokan CV dan Pembuat Email pada Extension berjalan dengan skema Bring Your Own Key (BYOK). Teks lowongan dan teks CV dikirim langsung dari browser Anda ke Google Gemini API memakai API Key pribadi Anda sesuai kebijakan privasi Google AI."
+        "externalServices": {
+          "title": "3. Layanan Eksternal, API & Izin Google OAuth (Scopes)",
+          "body": "Extension dan Web Dashboard berkomunikasi langsung dengan Google API resmi menggunakan kredensial yang Anda sediakan atau izinkan.",
+          "webScopesTitle": "Izin Google OAuth Web Dashboard (Least Privilege — Non-Sensitive Only)",
+          "webScopesBody": "Web Dashboard menerapkan prinsip Least Privilege dan hanya meminta izin non-sensitif berikut:",
+          "webScopes": {
+            "email": "userinfo.email — Menampilkan alamat email akun yang sedang masuk dan memisahkan cache lokal browser antar akun.",
+            "profile": "userinfo.profile — Menampilkan nama dan foto profil Google Anda pada antarmuka Dashboard.",
+            "appdata": "drive.appdata — Membaca dan menulis file JSON riwayat lamaran (jsa-summary-index.v1.json dan jsa-applications-YYYY.v1.json) secara eksklusif di dalam folder tersembunyi appDataFolder Google Drive Anda. Web Dashboard tidak dapat melihat, membaca, atau mengubah file pribadi lain di Google Drive Anda."
+          },
+          "extensionNote": "Kapabilitas Khusus Extension: Izin tambahan untuk membaca dokumen CV yang Anda pilih secara eksplisit (drive.readonly) atau membuat/mengirim email lamaran (gmail.compose) hanya diminta di Browser Extension sesuai aksi eksplisit Anda, dan tidak pernah diminta oleh Web Dashboard.",
+          "extensionApisTitle": "Layanan Eksternal & API pada Browser Extension",
+          "apis": {
+            "gemini": {
+              "title": "Google Gemini API (BYOK)",
+              "points": {
+                "text": "Mengirimkan teks lowongan kerja yang diekstrak dan teks CV kandidat semata-mata untuk evaluasi kecocokan lowongan, ekstraksi lowongan terstruktur, serta pembuatan/penyempurnaan draf email.",
+                "vision": "AI Vision / Poster & Tangkapan Tab Terlihat: Saat Anda secara eksplisit memulai ekstraksi pada lowongan berbasis gambar (seperti flyer/poster lowongan di Instagram), ekstensi dapat mengirimkan gambar poster HTTPS tervalidasi (dari host CDN Instagram/Meta tanpa kredensial browser) atau, jika pengambilan gambar poster langsung tidak tersedia di Instagram, satu tangkapan layar sementara dari tab aktif (chrome.tabs.captureVisibleTab) langsung ke Google Gemini API agar Gemini Vision dapat membaca detail lowongan. Tangkapan layar dan gambar poster tidak pernah disimpan di server pihak ketiga mana pun yang kami kelola dan hanya diambil atas aksi eksplisit pengguna.",
+                "keyHeader": "Gemini API Key Anda dikirimkan secara aman melalui header permintaan HTTP x-goog-api-key (tidak pernah diekspos di URL query string) dan beroperasi sesuai Ketentuan Layanan serta panduan privasi data Google AI Studio."
+              }
+            },
+            "drive": {
+              "title": "Google Drive API v3",
+              "points": {
+                "readonly": "drive.readonly (khusus Extension): Hanya mengakses dokumen CV (PDF atau Google Docs) yang dipilih secara eksplisit oleh pengguna untuk mengekstrak teks analisa dan menyiapkan lampiran resume.",
+                "appdata": "drive.appdata (Extension & Web Dashboard): Membaca dan menulis file riwayat pelacakan lamaran (jsa-summary-index.v1.json dan jsa-applications-YYYY.v1.json)—termasuk cuplikan lowongan, hasil analisa kecocokan AI opsional (bila Anda menjalankan analisa sebelum menandai Applied), dan metadata pengiriman email—secara eksklusif di dalam appDataFolder tersembunyi pada Google Drive pribadi Anda agar tersinkronisasi mulus antara Extension dan Web Dashboard tanpa database eksternal."
+              }
+            },
+            "gmail": {
+              "title": "Google Gmail API v1 (khusus Extension)",
+              "body": "gmail.compose: Mengakses endpoint pembuatan draf (users.me.drafts.create) dan pengiriman langsung (users.me.messages.send) hanya berdasarkan aksi eksplisit pengguna (mengklik \"Simpan ke Draft\" atau mengonfirmasi \"Kirim Sekarang\")."
+            },
+            "revocation": {
+              "title": "Pencabutan Token Google OAuth 2.0 (oauth2.googleapis.com)",
+              "body": "Digunakan semata-mata saat Anda keluar atau mereset penyimpanan lokal untuk mencabut token akses OAuth Anda secara aman melalui body permintaan HTTP POST."
+            }
+          }
+        },
+        "permissions": {
+          "title": "4. Izin Browser Extension & Justifikasi Host",
+          "body": "Setiap izin browser yang diminta oleh Extension Manifest V3 dibatasi secara ketat untuk fitur tertentu yang dipicu oleh pengguna:",
+          "items": {
+            "sidePanel": {
+              "label": "sidePanel",
+              "body": "Menampilkan antarmuka asisten di panel samping browser di sebelah halaman lowongan kerja yang sedang dibuka."
+            },
+            "storage": {
+              "label": "storage",
+              "body": "Menyimpan pengaturan aplikasi, Gemini API key, serta cache CV/pelacakan secara lokal (chrome.storage.local) dan menyimpan token akses OAuth sementara di memori sesi (chrome.storage.session)."
+            },
+            "activeTab": {
+              "label": "activeTab",
+              "body": "Membaca detail lowongan kerja dari tab yang sedang aktif—dan, khusus sebagai cadangan (fallback) pada postingan lowongan Instagram, mengambil tangkapan layar tab yang terlihat untuk ekstraksi AI Vision—hanya saat Anda menekan tombol ekstraksi."
+            },
+            "scripting": {
+              "label": "scripting",
+              "body": "Menyuntikkan skrip konten ekstraksi lowongan sesuai permintaan (on demand) tanpa pemantauan latar belakang terus-menerus pada situs web lain."
+            },
+            "identity": {
+              "label": "identity",
+              "body": "Memfasilitasi autentikasi Google OAuth 2.0 yang aman (dengan validasi state acak kriptografis) untuk integrasi Google Drive dan Gmail."
+            },
+            "scopedScripts": {
+              "label": "Skrip Konten Terbatas (Scoped Content Scripts)",
+              "body": "Skrip konten statis dibatasi secara ketat hanya pada portal lowongan yang didukung (linkedin.com, glints.com, jobstreet.*, jobsdb.com, seek.com.au, seek.co.nz, indeed.com, dan instagram.com), sehingga tidak pernah disuntikkan ke situs web lain seperti perbankan atau portal pribadi."
+            },
+            "optionalHosts": {
+              "label": "Izin Host Opsional (https://*/*)",
+              "body": "Diminta sesuai permintaan per-origin hanya ketika Anda secara eksplisit mengklik \"Ekstrak Halaman\" pada halaman karir perusahaan kustom (seperti Greenhouse, Lever, Workable, atau Ashby) di luar portal lowongan bawaan."
+            },
+            "hostPermissions": {
+              "label": "Izin Host (Google API)",
+              "body": "https://generativelanguage.googleapis.com/*, https://gmail.googleapis.com/*, https://www.googleapis.com/*, dan https://oauth2.googleapis.com/* memungkinkan komunikasi langsung dari klien ke endpoint Google Gemini, Google Drive, Gmail, dan pencabutan token Google OAuth."
+            }
+          }
+        },
+        "noRemoteCode": {
+          "title": "5. Tanpa Eksekusi Kode Jarak Jauh (No Remote Code Execution)",
+          "body": "Job Seek Assistant sepenuhnya mematuhi standar keamanan Manifest V3. Ekstensi tidak menggunakan, mengambil, atau mengeksekusi kode jarak jauh apa pun (eval(), new Function(), inline script handler, maupun CDN eksternal). Seluruh logika, dependensi (seperti Vue dan mesin pembaca PDF), serta aset dibundel dan diverifikasi secara lokal di dalam paket ekstensi."
         },
         "limitedUse": {
-          "title": "5. Kepatuhan Google API Services User Data Policy",
+          "title": "6. Kepatuhan Google API Services User Data Policy",
           "body": "Penggunaan dan pemindahan informasi yang diterima Job Seek Assistant dari Google API ke aplikasi lain sepenuhnya mematuhi Google API Services User Data Policy, termasuk persyaratan Limited Use. Kami tidak pernah menjual, menyewakan, atau menggunakan data pengguna untuk iklan maupun pelatihan model AI.",
           "policyLinkLabel": "Baca Google API Services User Data Policy"
         },
         "control": {
-          "title": "6. Hak Kontrol, Penghapusan Data & Kontak",
-          "body": "Anda memegang kendali penuh atas data Anda. Anda dapat menghapus catatan lamaran kapan saja melalui Dashboard, menghapus data tersembunyi aplikasi melalui pengaturan Kelola Aplikasi di Google Drive, atau mencabut akses OAuth kapan saja melalui myaccount.google.com/permissions. Untuk pertanyaan privasi, permintaan dukungan, atau laporan keamanan, silakan hubungi pengelola melalui alamat email di bawah ini atau buka issue di repositori GitHub resmi kami."
+          "title": "7. Pilihan Pengguna, Kontrol Data & Kontak",
+          "items": {
+            "extensionReset": "Hapus seluruh data lokal dan sesi pada Extension—serta cabut sesi Google aktif—kapan saja melalui \"Reset Seluruh Penyimpanan Lokal\" di tab Pengaturan atau dengan mencopot pemasangan ekstensi.",
+            "optionalHosts": "Cabut izin host opsional per-situs yang diberikan untuk halaman karir kustom kapan saja melalui pengaturan ekstensi di browser Anda (Site access).",
+            "dashboardControl": "Hapus catatan lamaran kapan saja di dalam Web Dashboard, atau tekan Keluar (Sign Out) untuk mencabut token sesi dan membersihkan seluruh cache lokal IndexedDB.",
+            "googleRevoke": "Putuskan atau cabut akses Google OAuth (termasuk sinkronisasi drive.appdata) kapan saja langsung di Extension, Dashboard, atau melalui halaman Izin Akun Google Anda (myaccount.google.com/permissions), dan hapus data aplikasi tersembunyi kapan saja melalui Pengaturan Google Drive → Kelola Aplikasi."
+          },
+          "contactBody": "Job Seek Assistant adalah proyek open-source. Anda dapat memeriksa kode sumber, meninjau izin, melaporkan masalah di GitHub, atau menghubungi pengelola melalui alamat email di bawah ini."
         }
       }
     },
